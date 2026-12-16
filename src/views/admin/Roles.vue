@@ -11,7 +11,7 @@
 
     <div class="workspace">
       <aside class="card role-list">
-        <div class="card-title">角色列表 <span>{{ roles.length }} 個</span></div>
+        <div class="card-title">角色列表 <span>{{ roles.length }} </span></div>
         <button v-for="role in roles" :key="role.id" class="role-row" :class="{ active: selectedRole.id === role.id }" @click="selectedRole = role">
           <span class="role-icon">權</span>
           <span><strong>{{ role.name }}</strong><small>{{ permissionCount(role) }} 項功能權限</small></span>
