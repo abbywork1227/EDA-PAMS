@@ -174,7 +174,7 @@ const toggleGroup = (groupName) => {
   letter-spacing: 1px;
 }
 .abbr {
-  : 13px;
+  font-size: 13px;
   color: #718096;
   font-weight: 600;
 }
