@@ -319,12 +319,12 @@
   </section>
 
     <section v-if="hasFailItems" class="card improvement-contact-card">
-      <h2>NG 改善窗口</h2>
-      <p class="contact-hint">預設帶入「受查單位管理」目前窗口；藥師可在本次 NG 送出前直接更換，送出後會同步更新該受查單位目前窗口。</p>
+      <h2>NG 改善負責人</h2>
+      <p class="contact-hint">預設帶入目前負責人；藥師可在本次 NG 送出前更換受查單位主管或人員，送出後會同步更新該受查單位目前負責人。</p>
       <div class="contact-row">
-        <label for="improvement-contact">受查單位窗口</label>
+        <label for="improvement-contact">受查單位主管／人員</label>
         <select id="improvement-contact" v-model="selectedContactId">
-          <option value="">請選擇受查單位窗口</option>
+          <option value="">請選擇改善負責人</option>
           <option v-for="person in contactOptions" :key="person.id" :value="person.id">
             {{ person.name }}（{{ person.account }}）{{ person.department ? `｜${person.department}` : '' }}
           </option>
@@ -389,7 +389,7 @@
     
       <div class="field">
     
-        <label> 受查單位人員帳號</label>
+        <label> 受查單位主管／人員帳號</label>
     
         <input
           v-model="signer.account"
@@ -477,7 +477,7 @@ const resultText = r => r === 'pass' ? '符合' : r === 'fail' ? '不符合' : '
 const currentUnitId = computed(() => audit.pageInfo.unitId || '')
 const currentHospitalId = computed(() => audit.pageInfo.hospitalId || mockService.units.get(currentUnitId.value)?.hospitalId || '')
 const currentAssignment = computed(() => mockService.units.getConfig(currentUnitId.value))
-const contactOptions = computed(() => mockService.users.getByHospitalAndRole(currentHospitalId.value, 'UNIT_CONTACT'))
+const contactOptions = computed(() => mockService.users.getByHospitalAndRole(currentHospitalId.value, 'UNIT_MANAGER'))
 const selectedContactId = ref(audit.pageInfo.defaultContactUserId || currentAssignment.value?.contactUserId || '')
 
 const getStatusKey = () => `${audit.pageInfo.unitId}-${audit.pageInfo.year}-${audit.pageInfo.month}`
@@ -489,20 +489,20 @@ return String(n).padStart(4, '0')
 
 const submit = () => {
 if (hasFailItems.value) {
-  if (!selectedContactId.value) return alert('請先選擇 NG 改善窗口')
+  if (!selectedContactId.value) return alert('請先選擇 NG 改善負責人')
   const selectedContact = contactOptions.value.find(p => p.id === selectedContactId.value)
-  if (!selectedContact) return alert('NG 改善窗口不存在或已停用')
+  if (!selectedContact) return alert('NG 改善負責人不存在或已停用')
   mockService.units.updateConfig(currentUnitId.value, { contactUserId: selectedContactId.value })
   audit.pageInfo.improvementContactUserId = selectedContactId.value
   audit.pageInfo.improvementContactName = selectedContact.name
 }
 
-if (!signer.value.account.trim()) return alert('請輸入 受查單位人員帳號')
+if (!signer.value.account.trim()) return alert('請輸入 受查單位主管／人員帳號')
 if (!signer.value.password.trim()) return alert('請輸入密碼')
 if (!signer.value.agree) return alert('請勾選確認聲明')
 
-// Demo 階段不驗證受查單位人員帳密；只要有輸入帳號、密碼並勾選確認即可繼續。
-// 正式串接帳號系統時，再改回由 API 驗證身分、院區與窗口權限。
+// Demo 階段不驗證受查單位帳密；只要有輸入帳號、密碼並勾選確認即可繼續。
+// 正式串接帳號系統時，再由 API 驗證身分、院區及受查單位權限。
 const resultCode = hasFailItems.value ? 'NG' : 'OK'
 const hospital = audit.pageInfo.hospitalId || currentHospitalId.value || 'EDA'
 const unitCode = audit.pageInfo.unitId || 'UNIT'

@@ -717,22 +717,48 @@
                       改善後｜改善照片
                     </h5>
 
-                    <div class="photo-list">
+                    <template
+                      v-if="
+                        ['UNIT_MANAGER', 'UNIT_STAFF', 'UNIT_CONTACT'].includes(currentUser.roleId)
+                        && detailRecord.currentStep === 'UNIT_CONTACT'
+                        && canAct(detailRecord)
+                      "
+                    >
+                      <label class="upload-btn after-upload-btn">
+                        ＋ 上傳改善照片
+                        <input
+                          type="file"
+                          accept="image/*"
+                          multiple
+                          @change="handleUpload($event, item.itemId)"
+                        />
+                      </label>
 
+                      <div class="photo-list">
+                        <img
+                          v-for="(img, i) in contactDraft[item.itemId]?.photos || []"
+                          :key="i"
+                          :src="img"
+                          alt="改善後"
+                        />
+                        <span
+                          v-if="!contactDraft[item.itemId]?.photos?.length"
+                          class="no-photo"
+                        >尚未上傳</span>
+                      </div>
+                    </template>
+
+                    <div v-else class="photo-list">
                       <img
                         v-for="(img, i) in item.improvementPhotos"
                         :key="i"
                         :src="img"
                         alt="改善後"
                       />
-
                       <span
                         v-if="!item.improvementPhotos?.length"
                         class="no-photo"
-                      >
-                        尚未上傳
-                      </span>
-
+                      >尚未上傳</span>
                     </div>
 
                   </div>
@@ -772,11 +798,11 @@
 
 
                 <!-- =============================================
-                     受查單位窗口操作：單筆改善
+                     受查單位主管／人員：填寫各項改善內容
                      ============================================= -->
                 <div
                   v-if="
-                    currentUser.roleId === 'UNIT_CONTACT'
+                    ['UNIT_MANAGER', 'UNIT_STAFF', 'UNIT_CONTACT'].includes(currentUser.roleId)
                     &&
                     detailRecord.currentStep === 'UNIT_CONTACT'
                     &&
@@ -785,65 +811,28 @@
                   class="contact-editor"
                 >
 
-                  <h5>
-                    填寫本項改善
-                  </h5>
+                  <h5>填寫本項改善</h5>
 
                   <textarea
                     v-model="contactDraft[item.itemId].response"
                     placeholder="請填寫改善說明"
                   ></textarea>
 
-                  <div class="upload-row">
-
-                    <label class="upload-btn">
-                      ＋ 上傳改善照片
-
-                      <input
-                        type="file"
-                        accept="image/*"
-                        multiple
-                        @change="handleUpload($event, item.itemId)"
-                      />
-                    </label>
-
-                    <span>
-                      可選擇多張照片
-                    </span>
-
-                  </div>
-
-                  <div class="draft-photos">
-
-                    <img
-                      v-for="(img, i) in contactDraft[item.itemId].photos"
-                      :key="i"
-                      :src="img"
-                      alt="待送出的改善照片"
-                    />
-
-                  </div>
-
-                  <div class="contact-actions">
-
-                    <button
-                      class="btn light"
-                      @click="saveImprovement(item.itemId)"
-                    >
-                      暫存本項
-                    </button>
-
-                    <button
-                      class="btn primary"
-                      @click="submitImprovement(item.itemId)"
-                    >
-                      送出本項改善
-                    </button>
-
-                  </div>
-
                 </div>
 
+              </div>
+
+              <div
+                v-if="
+                  ['UNIT_MANAGER', 'UNIT_STAFF', 'UNIT_CONTACT'].includes(currentUser.roleId)
+                  && detailRecord.currentStep === 'UNIT_CONTACT'
+                  && canAct(detailRecord)
+                "
+                class="contact-actions"
+              >
+                <button class="btn primary" @click="submitImprovement">
+                  送出改善
+                </button>
               </div>
 
 
@@ -1029,7 +1018,7 @@
               &&
               canAct(detailRecord)
               &&
-              currentUser.roleId !== 'UNIT_CONTACT'
+              !['UNIT_MANAGER', 'UNIT_STAFF', 'UNIT_CONTACT'].includes(currentUser.roleId)
             "
             class="action-area"
           >
@@ -1038,7 +1027,9 @@
 
               {{
                 currentUser.roleId === 'PHARMACIST'
-                  ? '複查建議（可留空）'
+                  ? detailRecord.currentStep === 'PHARMACIST'
+                    ? '初查建議（可留空）'
+                    : '複查建議（可留空）'
                   : '簽核建議（可留空）'
               }}
 
@@ -1046,7 +1037,9 @@
                 v-model="actionSuggestion"
                 :placeholder="
                   currentUser.roleId === 'PHARMACIST'
-                    ? '請輸入複查結果與現場確認說明'
+                    ? detailRecord.currentStep === 'PHARMACIST'
+                      ? '請輸入初查結果與現場確認說明'
+                      : '請輸入複查結果與現場確認說明'
                     : '請輸入本次簽核建議'
                 "
               ></textarea>
@@ -1109,7 +1102,7 @@
                =================================================== -->
           <div
             v-else-if="
-              currentUser.roleId === 'UNIT_CONTACT'
+              ['UNIT_MANAGER', 'UNIT_STAFF', 'UNIT_CONTACT'].includes(currentUser.roleId)
               &&
               canAct(detailRecord)
             "
@@ -1254,7 +1247,9 @@ const roleNameMap = {
   PHARMACIST: '藥師',
   AUDIT_OWNER: '查核業務負責人',
   PHARMACY_MANAGER: '藥劑部區院主管/部長',
-  UNIT_CONTACT: '受查單位窗口'
+  UNIT_MANAGER: '受查單位主管',
+  UNIT_STAFF: '受查單位人員',
+  UNIT_CONTACT: '受查單位主管'
 }
 
 
@@ -1286,9 +1281,10 @@ const resolveCurrentUser = () => {
     roleLabel.includes('藥師')
       && !roleLabel.includes('主管')
       ? 'PHARMACIST'
-      : roleLabel.includes('窗口')
-        || roleLabel.includes('受核')
-        ? 'UNIT_CONTACT'
+      : roleLabel.includes('人員')
+        ? 'UNIT_STAFF'
+        : roleLabel.includes('受查單位主管') || roleLabel.includes('窗口') || roleLabel.includes('受核')
+        ? 'UNIT_MANAGER'
         : roleLabel.includes('查核')
           ? 'AUDIT_OWNER'
           : 'PHARMACY_MANAGER'
@@ -1306,7 +1302,7 @@ const resolveCurrentUser = () => {
               ?.areaManagerId
             || 'MGR-GROUP'
           )
-        : roleId === 'UNIT_CONTACT'
+        : ['UNIT_MANAGER', 'UNIT_STAFF', 'UNIT_CONTACT'].includes(roleId)
           ? 'C003B'
           : 'U001'
 
@@ -1334,12 +1330,22 @@ const allRecords = computed(() => {
 
 
 const visibleForUser = computed(() =>
-  allRecords.value.filter(
-    r =>
-      r.hospitalId === currentUser.value.hospitalId
-      ||
-      currentUser.value.roleId === 'PHARMACY_MANAGER'
-  )
+  allRecords.value.filter(r => {
+    const user = currentUser.value
+    const unitRoles = ['UNIT_MANAGER', 'UNIT_STAFF', 'UNIT_CONTACT']
+    const normalize = value => String(value || '').replace(/\s/g, '')
+
+    if (user.roleId === 'PHARMACIST') {
+      return r.createdById === user.id || r.currentApproverId === user.id
+    }
+
+    if (unitRoles.includes(user.roleId)) {
+      return r.hospitalId === user.hospitalId
+        && normalize(r.unitName) === normalize(user.unit)
+    }
+
+    return r.hospitalId === user.hospitalId || user.roleId === 'PHARMACY_MANAGER'
+  })
 )
 
 
@@ -1358,10 +1364,7 @@ const pendingRecords = computed(() =>
 
 const inProgressRecords = computed(() =>
   visibleForUser.value.filter(
-    r =>
-      r.status === 'IN_PROGRESS'
-      &&
-      r.status !== 'COMPLETED'
+    r => r.status !== 'COMPLETED' && !canWorkRecord(r)
   )
 )
 
@@ -1391,30 +1394,31 @@ const signedRecords = computed(() =>
 )
 
 
+const applyRecordFilters = records => records
+  .filter(r => !appliedFilters.hospitalId || r.hospitalId === appliedFilters.hospitalId)
+  .filter(r => !appliedFilters.unit || r.unitName.includes(appliedFilters.unit))
+  .filter(r => !appliedFilters.result || r.result === appliedFilters.result)
+  .filter(r => !appliedFilters.yearMonth || `${r.year}-${String(r.month).padStart(2, '0')}` === appliedFilters.yearMonth)
+  .filter(r => !appliedFilters.documentNo || r.documentNo.toLowerCase().includes(appliedFilters.documentNo.toLowerCase()))
+
+
 const tabs = computed(() => [
   {
     key: 'pending',
-    label:
-      currentUser.value.roleId === 'PHARMACIST'
-        ? '待我複查'
-        : currentUser.value.roleId === 'UNIT_CONTACT'
-          ? '待我改善'
-          : currentUser.value.roleId === 'AUDIT_OWNER'
-            ? '待查看'
-            : '待我簽核',
-    count: pendingRecords.value.length
+    label: '待我處理',
+    count: applyRecordFilters(pendingRecords.value).length
   },
 
   {
     key: 'progress',
     label: '流程中',
-    count: inProgressRecords.value.length
+    count: applyRecordFilters(inProgressRecords.value).length
   },
 
   {
     key: 'completed',
     label: '已結案',
-    count: completedRecords.value.length
+    count: applyRecordFilters(completedRecords.value).length
   }
 ])
 
@@ -1428,44 +1432,7 @@ const sourceRecords = computed(() =>
 )
 
 
-const filteredRecords = computed(() =>
-  sourceRecords.value
-    .filter(
-      r =>
-        !appliedFilters.hospitalId
-        ||
-        r.hospitalId === appliedFilters.hospitalId
-    )
-    .filter(
-      r =>
-        !appliedFilters.unit
-        ||
-        r.unitName.includes(appliedFilters.unit)
-    )
-    .filter(
-      r =>
-        !appliedFilters.result
-        ||
-        r.result === appliedFilters.result
-    )
-    .filter(
-      r =>
-        !appliedFilters.yearMonth
-        ||
-        `${r.year}-${String(r.month).padStart(2, '0')}`
-          === appliedFilters.yearMonth
-    )
-    .filter(
-      r =>
-        !appliedFilters.documentNo
-        ||
-        r.documentNo
-          .toLowerCase()
-          .includes(
-            appliedFilters.documentNo.toLowerCase()
-          )
-    )
-)
+const filteredRecords = computed(() => applyRecordFilters(sourceRecords.value))
 
 
 const allSelected = computed(() =>
@@ -1487,6 +1454,8 @@ const selectedRecords = computed(() =>
 const canBatchApprove = computed(() =>
   activeTab.value === 'pending'
   &&
+  !['UNIT_MANAGER', 'UNIT_STAFF', 'UNIT_CONTACT'].includes(currentUser.value.roleId)
+  &&
   selectedRecords.value.length > 0
   &&
   selectedRecords.value.every(r => canWorkRecord(r))
@@ -1504,10 +1473,12 @@ const userName = id =>
 const actionLabel = r =>
   canAct(r)
     ? (
-        currentUser.value.roleId === 'UNIT_CONTACT'
+        ['UNIT_MANAGER', 'UNIT_STAFF', 'UNIT_CONTACT'].includes(currentUser.value.roleId)
           ? '處理改善'
           : currentUser.value.roleId === 'PHARMACIST'
-            ? '進行複查'
+            ? r.currentStep === 'PHARMACIST'
+              ? '進行初查'
+              : '進行複查'
             : '簽核'
       )
     : '查看'
@@ -1919,68 +1890,46 @@ const handleUpload = (e, itemId) => {
 
 /*
  * ============================================================
- * 暫存改善
+ * 一次送出整張改善單
  * ============================================================
  */
-const saveImprovement = itemId => {
-  const d = contactDraft[itemId]
-
-  if (!d) {
+const submitImprovement = () => {
+  if (!detailRecord.value) {
     return
   }
 
-  mockService.approval.saveImprovement(
-    detailRecord.value.id,
-    currentUser.value.id,
-    itemId,
-    d.response,
-    d.photos,
-    false
-  )
+  const items = improvementItems.value.filter(item => item.status !== 'PASS')
+  const incompleteItem = items.find(item => {
+    const draft = contactDraft[item.itemId]
+    return !draft?.response?.trim() || !draft.photos?.length
+  })
 
-  refresh()
-
-  alert('本項改善已暫存。')
-}
-
-
-/*
- * ============================================================
- * 送出改善
- * ============================================================
- */
-const submitImprovement = itemId => {
-  const d = contactDraft[itemId]
-
-  if (!d?.response?.trim()) {
-    return alert(
-      '請先填寫本項改善說明。'
-    )
+  if (incompleteItem) {
+    return alert(`請完成 ${incompleteItem.itemCode} 的改善說明並至少上傳一張照片。`)
   }
 
-  if (!d.photos.length) {
-    return alert(
-      '請至少上傳一張改善照片。'
-    )
+  if (!items.length) {
+    return alert('目前沒有待送出的改善項目。')
   }
 
-  if (
-    !mockService.approval.saveImprovement(
+  for (const item of items) {
+    const draft = contactDraft[item.itemId]
+    const saved = mockService.approval.saveImprovement(
       detailRecord.value.id,
       currentUser.value.id,
-      itemId,
-      d.response,
-      d.photos,
+      item.itemId,
+      draft.response,
+      draft.photos,
       true
     )
-  ) {
-    return alert(
-      '目前不是您的改善關卡。'
-    )
+
+    if (!saved) {
+      return alert('目前不是您的改善關卡，無法送出。')
+    }
   }
 
   alert(
-    '本項改善已送出，待藥師複查。'
+    '整張改善單已送出，待藥師複查。'
   )
 
   refresh()
@@ -2333,7 +2282,7 @@ const finishBatchAction = () => {
   display: inline-block;
   padding: 4px 9px;
   border-radius: 999px;
-  font-size: 12px;
+  : 13px;
   font-weight: 600;
 }
 
@@ -2460,7 +2409,7 @@ const finishBatchAction = () => {
   border-radius: 50%;
   background: #edf5f3;
   color: #167a70;
-  font-size: 12px;
+  : 13px;
   font-weight: 700;
 }
 
@@ -2495,7 +2444,7 @@ const finishBatchAction = () => {
   border-radius: 999px;
   background: #edf5f4;
   color: #167a70;
-  font-size: 12px;
+  : 13px;
 }
 
 .batch-progress-info {
@@ -2534,7 +2483,7 @@ const finishBatchAction = () => {
 .batch-confirm-head p {
   margin: 0;
   color: #627d98;
-  font-size: 12px;
+  : 13px;
 }
 
 .batch-confirm-area textarea {
@@ -2557,7 +2506,7 @@ const finishBatchAction = () => {
   border-radius: 999px;
   background: #dff6ea;
   color: #16834d;
-  font-size: 12px;
+  : 13px;
   font-weight: 700;
 }
 
@@ -2571,7 +2520,7 @@ const finishBatchAction = () => {
 .batch-required-note {
   margin-right: auto;
   color: #627d98;
-  font-size: 12px;
+  : 13px;
 }
 
 /* ============================================================
@@ -2730,7 +2679,7 @@ const finishBatchAction = () => {
 .origin-inline span {
   width: 100%;
   color: #627d98;
-  font-size: 12px;
+  : 13px;
 }
 
 .origin-inline img {
@@ -2769,7 +2718,7 @@ const finishBatchAction = () => {
   border: 1px solid #e5e7eb;
   border-radius: 8px;
   padding: 7px;
-  font-size: 11px;
+  : 13px;
 }
 
 .car-item img {
@@ -2911,15 +2860,6 @@ const finishBatchAction = () => {
   color: #167a70;
 }
 
-.upload-row {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  margin-top: 10px;
-  color: #829ab1;
-  font-size: 12px;
-}
-
 .upload-btn {
   display: inline-block;
   background: #fff;
@@ -2934,18 +2874,8 @@ const finishBatchAction = () => {
   display: none;
 }
 
-.draft-photos {
-  display: flex;
-  gap: 8px;
-  margin-top: 10px;
-  flex-wrap: wrap;
-}
-
-.draft-photos img {
-  width: 120px;
-  height: 86px;
-  object-fit: cover;
-  border-radius: 7px;
+.after-upload-btn {
+  margin-bottom: 10px;
 }
 
 .contact-actions {
@@ -3003,7 +2933,7 @@ const finishBatchAction = () => {
 
 .flow-node b {
   display: block;
-  font-size: 12px;
+  : 13px;
 }
 
 .flow-node.done span {
@@ -3041,7 +2971,7 @@ const finishBatchAction = () => {
   gap: 10px;
   padding: 11px 12px;
   border-bottom: 1px solid #edf2f7;
-  font-size: 12px;
+  : 13px;
 }
 
 .history-row:last-child {
@@ -3120,7 +3050,7 @@ const finishBatchAction = () => {
 
   .basic-table,
   .confirm-table {
-    font-size: 12px;
+    : 13px;
   }
 
   .batch-navigation {

@@ -400,11 +400,11 @@
       <div v-else class="preview-mode-actions">
         <div class="preview-alert">
           💡
-          單據預覽狀態已唯讀。確認內容無誤後即可送出；本查核表不需窗口簽章或藥師複核。
+          單據預覽狀態已唯讀。確認內容無誤後即可送出；本查核表不需受查單位主管／人員簽章或藥師複核。
         </div>
         <div class="signature-status">
           <span>初查藥師：<strong class="text-green">黃嘉偉（填表人）</strong></span>
-          <span class="text-muted">本查核表不需窗口簽章，也不需藥師複核。</span>
+          <span class="text-muted">本查核表不需受查單位主管／人員簽章，也不需藥師複核。</span>
         </div>
         <div class="action-buttons-group">
           <button class="btn btn-secondary" @click="isPreviewMode = false">
@@ -799,7 +799,7 @@ const handleSubmitFinal = () => {
   background: rgba(0, 0, 0, 0.6);
   color: #fff;
   border: none;
-  font-size: 0.7rem;
+  : 0.75rem;
   border-radius: 50%;
   width: 18px;
   height: 18px;
@@ -870,7 +870,7 @@ const handleSubmitFinal = () => {
   color: #991b1b;
   padding: 2px 6px;
   border-radius: 4px;
-  font-size: 0.8rem;
+  : 0.82rem;
   font-weight: bold;
 }
 .text-blue {
@@ -1094,7 +1094,7 @@ const handleSubmitFinal = () => {
   padding: 4px 10px;
   border-radius: 4px;
   font-weight: bold;
-  font-size: 0.75rem;
+  : 0.82rem;
   cursor: pointer;
 }
 .btn-secondary {
@@ -1232,7 +1232,7 @@ const handleSubmitFinal = () => {
   background: rgba(220, 38, 38, 0.85);
   color: #fff;
   border: none;
-  font-size: 0.75rem;
+  : 0.82rem;
   border-radius: 50%;
   width: 22px;
   height: 22px;
@@ -1277,7 +1277,7 @@ const handleSubmitFinal = () => {
 }
 
 .plus-text {
-  font-size: 0.75rem;
+  : 0.82rem;
   font-weight: bold;
 }
 

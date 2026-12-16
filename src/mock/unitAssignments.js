@@ -1,4 +1,4 @@
-// 受查單位配置：對應「哪個單位由哪個藥師負責」，以及該單位啟用哪些查核屬性。
+// 藥師負責單位配置：對應「哪個單位由哪個藥師負責」，以及該單位啟用哪些查核屬性。
 export const mockUnitAssignments = [
   { id: 'UA001', unitId: '3A', pharmacistId: 'U001', contactUserId: 'C003A', enabled: true, auditAttributes: ['REGULAR', 'CONTROLLED'], ambulanceTypeIds: ['AMB-PED-CART'] },
   { id: 'UA002', unitId: '3B', pharmacistId: 'U001', contactUserId: 'C003B', enabled: true, auditAttributes: ['CONTROLLED'], ambulanceTypeIds: [] },

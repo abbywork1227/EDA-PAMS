@@ -3,8 +3,8 @@
     <div class="page-head">
       <div>
         <div class="eyebrow">BI / 統計分析</div>
-        <h1>季報表、年報表查詢</h1>
-        <p>依查核原始資料動態統計；下方查詢條件會同步套用至所有分析區塊</p>
+        <h1>查核進度與統計</h1>
+        <!-- <p>依查核原始資料動態統計；下方查詢條件會同步套用至所有分析區塊</p> -->
       </div>
     </div>
 
@@ -20,7 +20,7 @@
       <div class="query-title">
         <div>
           <h2>報表查詢條件</h2>
-          <p>先選擇統計範圍，再查看下方合格率與缺失分析</p>
+          <!-- <p>先選擇統計範圍，再查看下方合格率與缺失分析</p> -->
         </div>
         <span class="query-hint">目前篩選：{{ filterSummary }}</span>
       </div>
@@ -39,19 +39,19 @@
         <select v-if="period === 'quarter'" v-model.number="quarter">
           <option v-for="q in 4" :key="q" :value="q">第 {{ q }} 季</option>
         </select>
-        <select v-model="hospitalId">
-          <option value="">全部院區</option>
-          <option value="EDA">義大醫院</option>
-          <option value="ECM">義大癌醫</option>
-          <option value="DACHANG">大昌醫院</option>
-          <option value="PINGTUNG">屏東醫院</option>
+        <select v-model="hospitalId" :disabled="!!dataScope">
+          <option v-if="!dataScope" value="">全部院區</option>
+          <option v-if="!dataScope || dataScope.hospitalId === 'EDA'" value="EDA">義大醫院</option>
+          <option v-if="!dataScope || dataScope.hospitalId === 'ECM'" value="ECM">義大癌醫</option>
+          <option v-if="!dataScope || dataScope.hospitalId === 'DACHANG'" value="DACHANG">大昌醫院</option>
+          <option v-if="!dataScope || dataScope.hospitalId === 'PINGTUNG'" value="PINGTUNG">屏東醫院</option>
         </select>
         <select v-model="unitType">
           <option value="">全部單位類型</option>
           <option v-for="x in unitTypes" :key="x" :value="x">{{ x }}</option>
         </select>
-        <select v-model="unitKey">
-          <option value="">全部受查單位</option>
+        <select v-model="unitKey" :disabled="!!dataScope">
+          <option v-if="!dataScope" value="">全部受查單位</option>
           <option v-for="x in unitOptions" :key="x.key" :value="x.key">{{ x.unitId }} {{ x.unitName }}｜{{ x.hospitalName }}</option>
         </select>
         <select v-model="category">
@@ -89,7 +89,7 @@
         <div class="panel-head">
           <div>
             <h2>查核單位類型分布</h2>
-            <p>目前期間實際查核單位占比</p>
+            <!-- <p>目前期間實際查核單位占比</p> -->
           </div>
         </div>
         <div class="distribution-wrap">
@@ -106,7 +106,7 @@
         <div class="panel-head">
           <div>
             <h2>單位合格率</h2>
-            <p>整體＋門／急／住／醫技，並區分初評與複評</p>
+            <!-- <p>整體＋門／急／住／醫技，並區分初評與複評</p> -->
           </div>
           <span class="period-tag">{{ periodLabel }}</span>
         </div>
@@ -131,7 +131,7 @@
       <div class="panel-head trend-head">
         <div>
           <h2>年度／月份合格率趨勢</h2>
-          <p>目前依「{{ period === 'month' ? '月份' : period === 'quarter' ? '季度' : '年度' }}」顯示趨勢：{{ period === 'month' ? '1～12 月' : period === 'quarter' ? 'Q1～Q4' : '年度趨勢' }}</p>
+          <!-- <p>目前依「{{ period === 'month' ? '月份' : period === 'quarter' ? '季度' : '年度' }}」顯示趨勢：{{ period === 'month' ? '1～12 月' : period === 'quarter' ? 'Q1～Q4' : '年度趨勢' }}</p> -->
         </div>
 
       </div>
@@ -158,7 +158,7 @@
       <div class="panel-head">
         <div>
           <h2>各查核大類單位合格率</h2>
-          <p>統計對象為「接受該大類查核的單位」；三個百分比彼此不是加總 100%</p>
+          <!-- <p>統計對象為「接受該大類查核的單位」；三個百分比彼此不是加總 100%</p> -->
         </div>
       </div>
       <div class="category-grid">
@@ -176,7 +176,7 @@
       <div class="panel-head">
         <div>
           <h2>單位缺失分析</h2>
-          <p>依單位看初評／複評合格率與缺失數，協助找出需要改善的單位</p>
+          <!-- <p>依單位看初評／複評合格率與缺失數，協助找出需要改善的單位</p> -->
         </div>
       </div>
       <table>
@@ -199,7 +199,7 @@
         <div class="panel-head">
           <div>
             <h2>缺失大類排行</h2>
-            <p>依缺失筆數排序，可再往細項分析</p>
+            <!-- <p>依缺失筆數排序，可再往細項分析</p> -->
           </div>
         </div>
         <table>
@@ -219,7 +219,7 @@
         <div class="panel-head">
           <div>
             <h2>缺失查核項目排行</h2>
-            <p>直接由每筆查核項目結果統計，依缺失數由高至低排列</p>
+            <!-- <p>直接由每筆查核項目結果統計，依缺失數由高至低排列</p> -->
           </div>
           <span class="period-tag">共 {{ data.defectAnalysis.item.length }} 項</span>
         </div>
@@ -250,12 +250,14 @@
     <div v-if="affectedModal.open" class="modal-backdrop" @click.self="affectedModal.open = false">
       <div class="affected-modal">
         <div class="modal-head">
-          <div><h3>{{ affectedModal.mode === 'units' ? '影響單位' : '單位缺失項目' }}</h3><p>{{ affectedModal.title }}</p></div>
+          <div><h3>{{ affectedModal.mode === 'units' ? '影響單位' : '單位缺失項目' }}</h3>
+            <!-- <p>{{ affectedModal.title }}</p> -->
+          </div>
           <button class="close-btn" @click="affectedModal.open = false">×</button>
         </div>
 
         <template v-if="affectedModal.mode === 'units'">
-          <div class="modal-summary">共 {{ affectedModal.units.length }} 個影響單位，共 {{ affectedUnitDefectTotal }} 筆缺失</div>
+          <div class="modal-summary">共 {{ affectedModal.units.length }} 個影響單位，共 {{ affectedUnitDefectTotal }} 筆缺失。</div>
           <table>
             <thead><tr><th>院區</th><th>單位類型</th><th>單位代碼</th><th>單位名稱</th><th>缺失數</th></tr></thead>
             <tbody>
@@ -268,7 +270,7 @@
         </template>
 
         <template v-else>
-          <div class="modal-summary">共 {{ affectedModal.items.length }} 項缺失，應與外部「缺失數」一致</div>
+          <div class="modal-summary">共 {{ affectedModal.items.length }} 項缺失。</div>
           <table>
             <thead><tr><th>#</th><th>查核大類</th><th>查核項目</th></tr></thead>
             <tbody>
@@ -290,18 +292,22 @@ import { computed, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { mockService } from '../mock/mockService'
 import UnitOverview from './UnitOverview.vue'
+import { getCurrentUnitDataScope } from '../utils/currentUnitDataScope'
+import { mockUnits } from '../mock/units'
+import { mockHospitals } from '../mock/users'
 
 const route = useRoute()
 const router = useRouter()
+const dataScope = getCurrentUnitDataScope()
 const activeTab = ref(route.query.tab === 'progress' ? 'progress' : 'analysis')
 
 const period = ref('year')
 const year = ref(2026)
 const month = ref(12)
 const quarter = ref(4)
-const hospitalId = ref('')
+const hospitalId = ref(dataScope?.hospitalId || '')
 const unitType = ref('')
-const unitKey = ref('')
+const unitKey = ref(dataScope ? `${dataScope.hospitalId}|${dataScope.unitId}` : '')
 const category = ref('')
 const affectedModal = ref({ open: false, title: '', mode: 'units', units: [], items: [] })
 
@@ -318,6 +324,19 @@ const categories = [
 ]
 
 const unitOptions = computed(() => {
+  if (dataScope) {
+    const unit = mockUnits.find(item => item.id === dataScope.unitId && item.hospitalId === dataScope.hospitalId)
+    if (!unit) return []
+    const hospital = mockHospitals.find(item => item.id === dataScope.hospitalId)
+    return [{
+      key: `${unit.hospitalId}|${unit.id}`,
+      hospitalId: unit.hospitalId,
+      unitId: unit.id,
+      unitName: unit.name,
+      unitType: unit.type === '病房' ? '住院' : unit.type === '門/急診' ? (unit.id.includes('ER') || unit.id === 'ER' ? '急診' : '門診') : unit.type,
+      hospitalName: hospital?.name || '',
+    }]
+  }
   const rows = mockService.auditRecords.getRaw()
     .filter(r => !hospitalId.value || r.hospitalId === hospitalId.value)
     .filter(r => !unitType.value || r.unitType === unitType.value)
@@ -336,10 +355,10 @@ const filters = computed(() => ({
   year: year.value,
   month: period.value === 'month' ? month.value : null,
   quarter: period.value === 'quarter' ? quarter.value : null,
-  hospitalId: hospitalId.value || null,
+  hospitalId: dataScope?.hospitalId || hospitalId.value || null,
   unitType: unitType.value || null,
-  unitId: selectedUnit.value?.unitId || null,
-  unitHospitalId: selectedUnit.value?.hospitalId || null,
+  unitId: dataScope?.unitId || selectedUnit.value?.unitId || null,
+  unitHospitalId: dataScope?.hospitalId || selectedUnit.value?.hospitalId || null,
   category: category.value || null,
 }))
 
@@ -350,7 +369,7 @@ const defectItemPageCount = computed(() => Math.max(1, Math.ceil(data.value.defe
 const pagedDefectItems = computed(() => data.value.defectAnalysis.item.slice(defectItemPage.value * defectItemPageSize, (defectItemPage.value + 1) * defectItemPageSize))
 watch(filters, () => { defectItemPage.value = 0 }, { deep: true })
 watch([hospitalId, unitType], () => {
-  if (unitKey.value && !unitOptions.value.some(x => x.key === unitKey.value)) unitKey.value = ''
+  if (!dataScope && unitKey.value && !unitOptions.value.some(x => x.key === unitKey.value)) unitKey.value = ''
 })
 watch(() => route.query.tab, (tab) => {
   activeTab.value = tab === 'progress' ? 'progress' : 'analysis'
@@ -402,23 +421,23 @@ const periodLabel = computed(() => {
 <style scoped>
 .bi-page{min-height:100vh;padding:24px;background:#f4f7fa;color:#1f2937}
 .page-head{display:flex;justify-content:space-between;align-items:flex-start;gap:20px;margin-bottom:18px}
-.eyebrow{font-size:12px;color:#64748b;letter-spacing:.08em;margin-bottom:5px}
+.eyebrow{:13px;color:#64748b;letter-spacing:.08em;margin-bottom:5px}
 .page-head h1{margin:0 0 5px;font-size:24px}
 .page-head p,.panel-head p{margin:0;color:#64748b;font-size:13px}
-.report-tabs{display:flex;gap:4px;margin-bottom:12px;border-bottom:1px solid #dbe4ee}.report-tab{border:1px solid transparent;border-bottom:0;background:transparent;padding:11px 18px;border-radius:8px 8px 0 0;color:#64748b;font-weight:700;cursor:pointer}.report-tab:hover{background:#f8fafc}.report-tab.active{background:#fff;color:#005088;border-color:#dbe4ee;position:relative;bottom:-1px}.query-panel{background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:16px 18px;margin-bottom:14px;box-shadow:0 1px 2px #00000008}.query-title{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:12px}.query-title h2{margin:0 0 4px;font-size:15px}.query-title p{margin:0;color:#64748b;font-size:12px}.query-hint{font-size:12px;color:#64748b;background:#f8fafc;border:1px solid #e8edf1;border-radius:999px;padding:6px 10px}.filters{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-start}
+.report-tabs{display:flex;gap:4px;margin-bottom:12px;border-bottom:1px solid #dbe4ee}.report-tab{border:1px solid transparent;border-bottom:0;background:transparent;padding:11px 18px;border-radius:8px 8px 0 0;color:#64748b;font-weight:700;cursor:pointer}.report-tab:hover{background:#f8fafc}.report-tab.active{background:#fff;color:#005088;border-color:#dbe4ee;position:relative;bottom:-1px}.query-panel{background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:16px 18px;margin-bottom:14px;box-shadow:0 1px 2px #00000008}.query-title{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:12px}.query-title h2{margin:0 0 4px;font-size:15px}.query-title p{margin:0;color:#64748b;:13px}.query-hint{:13px;color:#64748b;background:#f8fafc;border:1px solid #e8edf1;border-radius:999px;padding:6px 10px}.filters{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-start}
 .filters select{min-width:105px;border:1px solid #d8e0e7;border-radius:8px;background:#fff;padding:9px 11px;color:#334155}
 .summary-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:14px}
 .summary-card{background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:17px;box-shadow:0 1px 2px #00000008}
 .summary-card span{font-size:13px;color:#64748b}.summary-card strong{display:block;font-size:29px;margin:8px 0 3px}.summary-card small{color:#94a3b8}.summary-card.accent strong{color:#256f67}.summary-card.warning strong{color:#b45309}
 .total-row td{background:#f8fafc;border-top:2px solid #cbd5e1}.total-row b{font-weight:800}.panel{background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:18px;margin-bottom:14px;box-shadow:0 1px 2px #00000008}
-.panel-head{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;margin-bottom:16px}.panel h2{font-size:17px;margin:0 0 4px}.period-tag{font-size:12px;padding:5px 9px;border:1px solid #dbe3e8;border-radius:999px;color:#64748b}
-.rate-legend{display:flex;gap:18px;margin-bottom:10px;font-size:12px;color:#64748b}.rate-legend span{display:flex;align-items:center;gap:6px}.dot{width:8px;height:8px;border-radius:50%;display:inline-block}.dot.initial{background:#64748b}.dot.review{background:#2c8c82}
-.rate-row{display:grid;grid-template-columns:60px 1fr 105px;gap:12px;align-items:center;margin:13px 0}.rate-name{font-size:14px}.dual-bars{display:grid;gap:6px}.bar-track{height:12px;background:#edf1f3;border-radius:8px;overflow:hidden}.bar{display:block;height:100%;border-radius:8px}.bar.initial{background:#94a3b8}.bar.review{background:#2c8c82}.rate-values{display:grid;grid-template-columns:1fr 1fr;gap:6px;font-size:12px}.rate-values b{text-align:right}
-.two-col{display:grid;grid-template-columns:1fr 1fr;gap:14px}.top-analysis{align-items:stretch}.trend-legend{display:flex;gap:18px;margin:0 0 8px;font-size:12px;color:#64748b}.trend-legend span{display:flex;align-items:center;gap:6px}
-.trend-chart{height:225px;display:flex;align-items:end;gap:7px;padding:8px 4px 0}.trend-item{flex:1;height:100%;display:flex;flex-direction:column;justify-content:end;align-items:center;gap:5px;min-width:0}.trend-values{display:flex;flex-direction:column;font-size:9px;color:#64748b;line-height:1.15}.trend-track{height:165px;width:100%;display:flex;align-items:end;justify-content:center;gap:3px;background:linear-gradient(to top,transparent 24.5%,#eef2f4 25%,transparent 25.5%,transparent 49.5%,#eef2f4 50%,transparent 50.5%,transparent 74.5%,#eef2f4 75%,transparent 75.5%)}.trend-bar{width:12px;max-width:34%;min-height:4px;border-radius:4px 4px 0 0}.trend-bar.initial{background:#94a3b8}.trend-bar.review{background:#2c8c82}.trend-item small{font-size:10px;color:#64748b}
-.distribution-wrap{display:flex;align-items:center;justify-content:center;gap:28px;min-height:220px}.pie-chart{width:175px;height:175px;border-radius:50%;display:grid;place-items:center;flex:0 0 auto}.pie-chart span{width:92px;height:92px;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center;flex-direction:column;font-size:23px;font-weight:800;box-shadow:0 1px 5px #00000012}.pie-chart small{font-size:11px;color:#64748b;font-weight:400;margin-top:2px}.pie-legend{min-width:180px}.pie-legend-row{display:grid;grid-template-columns:12px 1fr auto;gap:8px;align-items:center;margin:13px 0;font-size:12px}.pie-legend-row i{width:10px;height:10px;border-radius:50%;display:block}.legend-門診{background:#5f8f88}.legend-急診{background:#8aa6b8}.legend-住院{background:#d7a85f}.legend-醫技{background:#9a8fb0}.pie-legend-row b{font-weight:600;color:#475569}
-.category-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}.category-card{border:1px solid #e5eaf0;border-radius:10px;padding:14px}.category-title{display:flex;gap:7px;align-items:center}.category-title b{font-size:17px}.category-title span{font-size:12px;color:#64748b}.category-number{font-size:20px;font-weight:700;margin:12px 0}.category-number small{font-size:11px;font-weight:400;color:#94a3b8}.category-line{display:flex;justify-content:space-between;padding-top:8px;margin-top:8px;border-top:1px solid #f0f2f4;font-size:12px}.category-line span{color:#64748b}
-.link-btn{border:0;background:transparent;padding:0;color:#256f67;cursor:pointer;font-weight:600}.link-btn:hover{text-decoration:underline}.item-category{display:inline-block;font-size:11px;padding:2px 5px;border-radius:4px;background:#eef5f4;color:#256f67;margin-right:3px}.modal-backdrop{position:fixed;inset:0;background:#00000045;display:flex;align-items:center;justify-content:center;padding:20px;z-index:50}.affected-modal{width:min(720px,100%);max-height:80vh;overflow:auto;background:#fff;border-radius:14px;padding:20px;box-shadow:0 16px 50px #00000025}.modal-head{display:flex;justify-content:space-between;gap:16px;align-items:flex-start;margin-bottom:12px}.modal-head h3{margin:0 0 4px;font-size:18px}.modal-head p{margin:0;color:#64748b;font-size:13px}.close-btn{border:0;background:#f1f5f9;border-radius:8px;width:32px;height:32px;font-size:22px;cursor:pointer;color:#475569}.modal-summary{background:#f8fafc;border-radius:8px;padding:9px 11px;margin-bottom:12px;font-size:13px;color:#475569}table{width:100%;border-collapse:collapse}th,td{padding:10px 8px;border-bottom:1px solid #edf1f3;text-align:left;font-size:13px;vertical-align:top}th{background:#f8fafc;color:#475569;font-weight:600}.empty{text-align:center;color:#94a3b8;padding:20px}
+.panel-head{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;margin-bottom:16px}.panel h2{font-size:17px;margin:0 0 4px}.period-tag{:13px;padding:5px 9px;border:1px solid #dbe3e8;border-radius:999px;color:#64748b}
+.rate-legend{display:flex;gap:18px;margin-bottom:10px;:13px;color:#64748b}.rate-legend span{display:flex;align-items:center;gap:6px}.dot{width:8px;height:8px;border-radius:50%;display:inline-block}.dot.initial{background:#64748b}.dot.review{background:#2c8c82}
+.rate-row{display:grid;grid-template-columns:60px 1fr 105px;gap:12px;align-items:center;margin:13px 0}.rate-name{font-size:14px}.dual-bars{display:grid;gap:6px}.bar-track{height:12px;background:#edf1f3;border-radius:8px;overflow:hidden}.bar{display:block;height:100%;border-radius:8px}.bar.initial{background:#94a3b8}.bar.review{background:#2c8c82}.rate-values{display:grid;grid-template-columns:1fr 1fr;gap:6px;:13px}.rate-values b{text-align:right}
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:14px}.top-analysis{align-items:stretch}.trend-legend{display:flex;gap:18px;margin:0 0 8px;:13px;color:#64748b}.trend-legend span{display:flex;align-items:center;gap:6px}
+.trend-chart{height:225px;display:flex;align-items:end;gap:7px;padding:8px 4px 0}.trend-item{flex:1;height:100%;display:flex;flex-direction:column;justify-content:end;align-items:center;gap:5px;min-width:0}.trend-values{display:flex;flex-direction:column;:13px;color:#64748b;line-height:1.15}.trend-track{height:165px;width:100%;display:flex;align-items:end;justify-content:center;gap:3px;background:linear-gradient(to top,transparent 24.5%,#eef2f4 25%,transparent 25.5%,transparent 49.5%,#eef2f4 50%,transparent 50.5%,transparent 74.5%,#eef2f4 75%,transparent 75.5%)}.trend-bar{width:12px;max-width:34%;min-height:4px;border-radius:4px 4px 0 0}.trend-bar.initial{background:#94a3b8}.trend-bar.review{background:#2c8c82}.trend-item small{:13px;color:#64748b}
+.distribution-wrap{display:flex;align-items:center;justify-content:center;gap:28px;min-height:220px}.pie-chart{width:175px;height:175px;border-radius:50%;display:grid;place-items:center;flex:0 0 auto}.pie-chart span{width:92px;height:92px;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center;flex-direction:column;font-size:23px;font-weight:800;box-shadow:0 1px 5px #00000012}.pie-chart small{:13px;color:#64748b;font-weight:400;margin-top:2px}.pie-legend{min-width:180px}.pie-legend-row{display:grid;grid-template-columns:12px 1fr auto;gap:8px;align-items:center;margin:13px 0;:13px}.pie-legend-row i{width:10px;height:10px;border-radius:50%;display:block}.legend-門診{background:#5f8f88}.legend-急診{background:#8aa6b8}.legend-住院{background:#d7a85f}.legend-醫技{background:#9a8fb0}.pie-legend-row b{font-weight:600;color:#475569}
+.category-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}.category-card{border:1px solid #e5eaf0;border-radius:10px;padding:14px}.category-title{display:flex;gap:7px;align-items:center}.category-title b{font-size:17px}.category-title span{:13px;color:#64748b}.category-number{font-size:20px;font-weight:700;margin:12px 0}.category-number small{:13px;font-weight:400;color:#94a3b8}.category-line{display:flex;justify-content:space-between;padding-top:8px;margin-top:8px;border-top:1px solid #f0f2f4;:13px}.category-line span{color:#64748b}
+.link-btn{border:0;background:transparent;padding:0;color:#256f67;cursor:pointer;font-weight:600}.link-btn:hover{text-decoration:underline}.item-category{display:inline-block;:13px;padding:2px 5px;border-radius:4px;background:#eef5f4;color:#256f67;margin-right:3px}.modal-backdrop{position:fixed;inset:0;background:#00000045;display:flex;align-items:center;justify-content:center;padding:20px;z-index:50}.affected-modal{width:min(720px,100%);max-height:80vh;overflow:auto;background:#fff;border-radius:14px;padding:20px;box-shadow:0 16px 50px #00000025}.modal-head{display:flex;justify-content:space-between;gap:16px;align-items:flex-start;margin-bottom:12px}.modal-head h3{margin:0 0 4px;font-size:18px}.modal-head p{margin:0;color:#64748b;font-size:13px}.close-btn{border:0;background:#f1f5f9;border-radius:8px;width:32px;height:32px;font-size:22px;cursor:pointer;color:#475569}.modal-summary{background:#f8fafc;border-radius:8px;padding:9px 11px;margin-bottom:12px;font-size:13px;color:#475569}table{width:100%;border-collapse:collapse}th,td{padding:10px 8px;border-bottom:1px solid #edf1f3;text-align:left;font-size:13px;vertical-align:top}th{background:#f8fafc;color:#475569;font-weight:600}.empty{text-align:center;color:#94a3b8;padding:20px}
 @media(max-width:1100px){.query-title{flex-direction:column}.distribution-wrap{gap:18px}.summary-grid{grid-template-columns:repeat(2,1fr)}.category-grid{grid-template-columns:repeat(2,1fr)}.page-head{flex-direction:column}.filters{justify-content:flex-start}}
 @media(max-width:760px){.summary-grid,.two-col{grid-template-columns:1fr}.category-grid{grid-template-columns:1fr}.rate-row{grid-template-columns:48px 1fr 90px}}
 
@@ -437,4 +456,16 @@ const periodLabel = computed(() => {
 .bar.review,.trend-bar.review{background:#e67e22 !important}
 
 .trend-head{align-items:flex-start}
+
+/* 提升報表小字的可讀性，並放大趨勢圖標籤與長條。 */
+.eyebrow, .query-title p, .query-hint, .period-tag,
+.rate-legend, .rate-values, .trend-legend,
+.category-title span, .category-number small, .category-line,
+.pie-chart small, .pie-legend-row, .item-category { font-size: 13px; }
+.trend-values { font-size: 14px; line-height: 1.3; }
+.trend-item small { font-size: 13px; }
+.trend-bar { width: 18px; max-width: 40%; }
+.panel-head p { font-size: 14px; }
+.defect-item-panel th:last-child, .defect-item-panel td:last-child { width: 112px; white-space: nowrap; }
+.defect-item-panel .link-btn { white-space: nowrap; }
 </style>

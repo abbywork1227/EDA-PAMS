@@ -214,7 +214,7 @@ const buildHistory = (record) => {
 
   if (record.result === 'NG') {
     history.push(
-      { step: 'UNIT_CONTACT', label: '受查單位窗口改善', userId: `${record.unitId}-CONTACT`, action: '改善完成', at: improvementAt },
+      { step: 'UNIT_CONTACT', label: '受查單位主管／人員改善', userId: `${record.unitId}-CONTACT`, action: '改善完成', at: improvementAt },
       { step: 'PHARMACIST_RECHECK', label: '藥師複查', userId: record.createdById, action: record.finalResult === 'OK' ? '複查通過' : '複查仍有缺失', at: recheckAt },
     )
   }
@@ -320,7 +320,7 @@ const buildRecord = ({ hospital, unit, year, month, sequence }) => {
     workflowSteps: [
       { step: 'PHARMACIST', label: '藥師初查' },
       ...(result === 'NG' ? [
-        { step: 'UNIT_CONTACT', label: '受查單位窗口改善' },
+        { step: 'UNIT_CONTACT', label: '受查單位主管／人員改善' },
         { step: 'PHARMACIST_RECHECK', label: '藥師複查' },
       ] : []),
       { step: 'AUDIT_OWNER', label: '查核業務負責人' },

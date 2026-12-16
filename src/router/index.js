@@ -8,6 +8,7 @@ const routes = [
     redirect: '/login',
     children: [
       { path: 'news', component: () => import('../views/News.vue') },
+      { path: 'personal-settings', component: () => import('../views/PersonalSettings.vue') },
       { path: 'initial-audit', component: () => import('../views/InitialAudit.vue') },
       { path: 'audit-form', name: 'AuditForm', component: () => import('../views/AuditForm.vue') },
       { path: 'audit-record-confirm', name: 'AuditRecordConfirm', component: () => import('../views/AuditRecordConfirm.vue') },

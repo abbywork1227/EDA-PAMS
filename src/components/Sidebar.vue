@@ -11,30 +11,31 @@
     </div>
 
     <nav class="menu-list">
-    <router-link to="/news" class="menu-item">藥劑最新資訊</router-link>
-      <router-link to="/initial-audit" class="menu-item">藥師初查</router-link>
-      <router-link to="/approval" class="menu-item">簽核作業</router-link>
-      <router-link to="/reports/periodic?tab=progress" class="menu-item"
-        >單位查核總覽</router-link
-      >
-
-      <div class="menu-group" :class="{ 'is-open': openGroups.reports }">
+      <router-link v-if="hasPermission('NEWS')" to="/news" class="menu-item">藥劑最新資訊</router-link>
+      <router-link v-if="hasPermission('INITIAL_AUDIT')" to="/initial-audit" class="menu-item">藥師初查</router-link>
+      <router-link v-if="hasPermission('APPROVAL')" to="/approval" class="menu-item">簽核作業</router-link>
+      <div v-if="hasAnyPermission(['REPORT_PERIODIC', 'REPORT_CLOSED'])" class="menu-group" :class="{ 'is-open': openGroups.reports }">
         <div class="group-header" @click="toggleGroup('reports')">
           <span>查核報表</span>
           <span class="arrow-icon">▼</span>
         </div>
         <div class="sub-menu">
-          <router-link to="/reports/periodic" class="sub-item"
-            >季報表、年報表查詢</router-link
+
+          <!-- <router-link to="/reports/periodic?tab=progress" class="sub-item"
+            >查核進度</router-link
+          > -->
+          <router-link v-if="hasPermission('REPORT_PERIODIC')" to="/reports/periodic" class="sub-item"
+            >查核進度與統計</router-link
           >
-          <router-link to="/reports/closed" class="sub-item"
+          
+          <router-link v-if="hasPermission('REPORT_CLOSED')" to="/reports/closed" class="sub-item"
             >結案報表查詢</router-link
           >
         </div>
       </div>
 
       <div
-        v-if="currentRole !== '藥師'"
+        v-if="hasAnyPermission(['ROLES', 'USERS', 'WORKFLOW', 'UNIT_CONFIG'])"
         class="menu-group"
         :class="{ 'is-open': openGroups.admin }"
       >
@@ -43,21 +44,21 @@
           <span class="arrow-icon">▼</span>
         </div>
         <div class="sub-menu">
-          <router-link to="/admin/roles" class="sub-item">角色管理</router-link>
-          <router-link to="/admin/users" class="sub-item"
+          <router-link v-if="hasPermission('ROLES')" to="/admin/roles" class="sub-item">角色管理</router-link>
+          <router-link v-if="hasPermission('USERS')" to="/admin/users" class="sub-item"
             >使用者管理</router-link
           >
-          <router-link to="/admin/workflow" class="sub-item"
+          <router-link v-if="hasPermission('WORKFLOW')" to="/admin/workflow" class="sub-item"
             >簽核流程管理</router-link
           >
-          <router-link to="/admin/unit-config" class="sub-item"
-            >受查單位配置</router-link
+          <router-link v-if="hasPermission('UNIT_CONFIG')" to="/admin/unit-config" class="sub-item"
+            >藥師負責單位配置</router-link
           >
         </div>
       </div>
 
       <div
-        v-if="currentRole !== '藥師'"
+        v-if="hasAnyPermission(['AUDIT_ITEMS', 'UNIT_MANAGEMENT', 'AMBULANCE'])"
         class="menu-group"
         :class="{ 'is-open': openGroups.settings }"
       >
@@ -66,13 +67,13 @@
           <span class="arrow-icon">▼</span>
         </div>
         <div class="sub-menu">
-          <router-link to="/settings/items" class="sub-item"
+          <router-link v-if="hasPermission('AUDIT_ITEMS')" to="/settings/items" class="sub-item"
             >查核項目、頻率管理</router-link
           >
-          <router-link to="/settings/units" class="sub-item"
+          <router-link v-if="hasPermission('UNIT_MANAGEMENT')" to="/settings/units" class="sub-item"
             >受查單位管理</router-link
           >
-          <router-link to="/settings/ambulance" class="sub-item"
+          <router-link v-if="hasPermission('AMBULANCE')" to="/settings/ambulance" class="sub-item"
             >急救車查核管理</router-link
           >
         </div>
@@ -84,15 +85,43 @@
 <script setup>
 import { ref, reactive, onMounted } from 'vue';
 import { useRouter } from 'vue-router';
+import { mockRoles } from '../mock/roles'
+import { getMockUserByAccount } from '../mock/users'
 
 const router = useRouter();
-// 儲存目前登入的角色
-const currentRole = ref('藥師');
+const currentRoleId = ref('PHARMACIST')
+
+const roleIdByLabel = {
+  '藥師': 'PHARMACIST',
+  '查核業務負責人(區院)': 'AUDIT_OWNER',
+  '查核(區院)業務負責人': 'AUDIT_OWNER',
+  '藥劑部區院主管/部長': 'PHARMACY_MANAGER',
+  '受查單位主管': 'UNIT_MANAGER',
+  '受查單位人員': 'UNIT_STAFF',
+}
 
 onMounted(() => {
-  // 從 sessionStorage 撈取登入時選擇的角色，預設為 '藥師'
-  currentRole.value = sessionStorage.getItem('userRole') || '藥師';
+  const account = sessionStorage.getItem('username')
+  const mockUser = getMockUserByAccount(account)
+  const roleLabel = sessionStorage.getItem('userRole') || '藥師'
+  currentRoleId.value = mockUser?.roleId || roleIdByLabel[roleLabel] || (roleLabel.includes('藥師') ? 'PHARMACIST' : '')
 });
+
+const roleDisplayPermissions = {
+  AUDIT_OWNER: ['NEWS', 'INITIAL_AUDIT', 'APPROVAL', 'REPORT_PERIODIC', 'REPORT_CLOSED', 'ROLES', 'USERS', 'WORKFLOW', 'UNIT_CONFIG', 'AUDIT_ITEMS', 'UNIT_MANAGEMENT', 'AMBULANCE'],
+  PHARMACY_MANAGER: ['NEWS', 'INITIAL_AUDIT', 'APPROVAL', 'REPORT_PERIODIC', 'REPORT_CLOSED', 'ROLES', 'USERS', 'WORKFLOW', 'UNIT_CONFIG', 'AUDIT_ITEMS', 'UNIT_MANAGEMENT', 'AMBULANCE'],
+  UNIT_MANAGER: ['NEWS', 'APPROVAL', 'REPORT_PERIODIC', 'REPORT_CLOSED', 'USERS', 'UNIT_MANAGEMENT'],
+  UNIT_STAFF: ['NEWS', 'APPROVAL', 'REPORT_PERIODIC', 'REPORT_CLOSED'],
+}
+const hasPermission = (permissionId) => {
+  const role = mockRoles.find(item => item.id === currentRoleId.value)
+  if (!role) return false
+  const displayPermissions = roleDisplayPermissions[role.id]
+  return displayPermissions
+    ? displayPermissions.includes(permissionId)
+    : role.permissions.includes(permissionId)
+}
+const hasAnyPermission = (permissionIds) => permissionIds.some(hasPermission)
 
 const goToLogin = () => {
   router.push('/login')
@@ -145,7 +174,7 @@ const toggleGroup = (groupName) => {
   letter-spacing: 1px;
 }
 .abbr {
-  font-size: 11px;
+  : 13px;
   color: #718096;
   font-weight: 600;
 }
@@ -190,7 +219,7 @@ const toggleGroup = (groupName) => {
   background-color: #f7fafc;
 }
 .arrow-icon {
-  font-size: 10px;
+  : 13px;
   color: #a0aec0;
   transition: transform 0.2s ease;
 }

@@ -4,18 +4,18 @@
       <div>
         <div class="breadcrumb">系統設定 / 受查單位管理</div>
         <h1>受查單位管理</h1>
-        <p>單位基本資料由醫院 API 提供；查核相關屬性依 API 資料自動判定。</p>
+        <!-- <p>單位基本資料由醫院 API 提供；查核相關屬性依 API 資料自動判定。</p> -->
       </div>
       <button class="sync-btn" type="button" @click="syncUnits">↻ 同步單位</button>
     </div>
 
-    <div class="info-banner">
+    <!-- <div class="info-banner">
       <div class="info-icon">i</div>
       <div>
         <strong>資料來源說明</strong>
         <span>目前以 Mock API 模擬醫院單位與藥品資料。正式介接後，單位新增／停用由醫院主檔決定，本系統不自行新增或刪除單位。</span>
       </div>
-    </div>
+    </div> -->
 
     <div class="toolbar">
       <div class="search-box">
@@ -35,7 +35,7 @@
             <th>單位代碼</th>
             <th>查核單位</th>
             <th>查核藥師</th>
-            <th>窗口負責人</th>
+            <th>改善負責人</th>
             <th>是否啟用</th>
             <th>查核屬性</th>
             <th>急救車類型</th>
@@ -109,7 +109,7 @@
             <div class="attribute pending"><span>API</span>冷藏藥品</div>
             <div class="attribute" :class="{ active: detailUnit.hasAmbulance }"><span>{{ detailUnit.hasAmbulance ? '✓' : '—' }}</span>急救車藥品</div>
           </div>
-          <p class="hint">查核屬性由醫院 API 資料自動判定；高警訊與冷藏欄位待客戶確認 API 是否提供。</p>
+          <!-- <p class="hint">查核屬性由醫院 API 資料自動判定；高警訊與冷藏欄位待客戶確認 API 是否提供。</p> -->
         </div>
         <div class="modal-section">
           <h3>急救車類型／數量</h3>
@@ -123,29 +123,33 @@
     <div v-if="editUnit" class="modal-mask" @click.self="closeEdit">
       <form class="modal edit-modal" @submit.prevent="saveEdit">
         <div class="modal-head">
-          <div><div class="modal-label">受查單位設定</div><h2>{{ editUnit.name }}</h2><p>{{ editUnit.hospitalName }} · {{ editUnit.id }} · 單位基本資料由醫院 API 提供</p></div>
+          <div><div class="modal-label">受查單位設定</div><h2>{{ editUnit.name }}</h2>
+          <!-- <p>{{ editUnit.hospitalName }} · {{ editUnit.id }} · 單位基本資料由醫院 API 提供</p> -->
+        </div>
           <button class="close-btn" type="button" @click="closeEdit">×</button>
         </div>
         <div class="modal-section">
-          <div class="readonly-note">以下三項為本系統可設定內容；院區、單位、查核屬性與急救車資訊由醫院 API 提供。</div>
+          <!-- <div class="readonly-note">以下三項為本系統可設定內容；院區、單位、查核屬性與急救車資訊由醫院 API 提供。</div> -->
           <div class="form-grid">
-            <label class="form-field"><span>查核藥師</span><select v-model="editForm.pharmacistId"><option value="">尚未配置</option><option v-for="user in availablePharmacists" :key="user.id" :value="user.id">{{ user.name }}（藥師｜{{ user.account }}）</option></select></label>
+            <label class="form-field"><span>查核藥師</span><select v-model="editForm.pharmacistId" :disabled="!!dataScope"><option value="">尚未配置</option><option v-for="user in availablePharmacists" :key="user.id" :value="user.id">{{ user.name }}（藥師｜{{ user.account }}）</option></select></label>
             <label class="form-field combobox-field">
-              <span>窗口負責人</span>
+              <span>改善負責人</span>
               <div class="autocomplete-wrap">
-                <input v-model="contactKeyword" type="text" placeholder="輸入姓名或關鍵字搜尋" @focus="contactOpen = true" @input="handleContactInput" @keydown.esc="contactOpen = false" />
-                <button class="combo-arrow" type="button" @click="contactOpen = !contactOpen">▾</button>
+                <input v-model="contactKeyword" type="text" placeholder="輸入姓名或關鍵字搜尋" @focus="openContactOptions" @input="handleContactInput" @keydown.esc="contactOpen = false" />
+                <button class="combo-arrow" type="button" @click="toggleContactOptions">▾</button>
                 <div v-if="contactOpen" class="autocomplete-menu">
                   <button v-for="user in filteredContacts" :key="user.id" type="button" class="contact-option" @mousedown.prevent="selectContact(user)">
                     <strong>{{ user.name }}</strong><small>{{ user.unit }} · {{ user.account }}</small>
                   </button>
-                  <div v-if="!filteredContacts.length" class="no-option">查無該院區可選窗口</div>
+                  <div v-if="!filteredContacts.length" class="no-option">查無此單位可選主管或人員</div>
                 </div>
               </div>
-              <small>來源：該院區「受查單位窗口」人員設定，共 {{ availableContacts.length }} 位可選。</small>
+              <!-- <small>來源：此受查單位所有已啟用使用者，共 {{ availableContacts.length }} 位可選。</small> -->
             </label>
           </div>
-          <label class="enable-field"><input v-model="editForm.enabled" type="checkbox" /><span><strong>啟用此受查單位</strong><small>停用後，後續查核產生時不納入此單位。</small></span></label>
+          <label class="enable-field"><input v-model="editForm.enabled" type="checkbox" /><span><strong>啟用此受查單位</strong>
+            <!-- <small>停用後，後續查核產生時不納入此單位。</small> -->
+          </span></label>
         </div>
         <div class="modal-section api-summary">
           <h3>目前 API 自動判定結果</h3>
@@ -163,7 +167,9 @@ import { computed, ref } from 'vue'
 import { mockService } from '../../mock/mockService'
 import { mockHospitals } from '../../mock/users'
 import { mockUnits } from '../../mock/units'
+import { getCurrentUnitDataScope } from '../../utils/currentUnitDataScope'
 
+const dataScope = getCurrentUnitDataScope()
 const keyword = ref('')
 const selectedIds = ref([])
 const detailUnit = ref(null)
@@ -176,11 +182,16 @@ const lastSync = ref(new Date())
 
 const hospitalMap = Object.fromEntries(mockHospitals.map(hospital => [hospital.id, hospital.name]))
 const pharmacistsByHospital = Object.fromEntries(mockHospitals.map(hospital => [hospital.id, mockService.users.getByHospitalAndRole(hospital.id, 'PHARMACIST')]))
-const contactsByHospital = Object.fromEntries(mockHospitals.map(hospital => [hospital.id, mockService.users.getByHospitalAndRole(hospital.id, 'UNIT_CONTACT')]))
+const usersByHospital = Object.fromEntries(mockHospitals.map(hospital => [hospital.id, mockService.users.getAll().filter(user => user.hospitalId === hospital.id)]))
 const pharmacists = mockService.users.getByHospitalAndRole('EDA', 'PHARMACIST')
-const contacts = mockService.users.getByHospitalAndRole('EDA', 'UNIT_CONTACT')
+const contacts = usersByHospital.EDA.filter(user => user.enabled)
 const availablePharmacists = computed(() => editUnit.value ? (pharmacistsByHospital[editUnit.value.hospitalId] || []) : pharmacists)
-const availableContacts = computed(() => editUnit.value ? (contactsByHospital[editUnit.value.hospitalId] || []) : contacts)
+const availableContacts = computed(() => {
+  if (!editUnit.value) return contacts
+  const normalize = value => String(value || '').replace(/\s+/g, '')
+  const unitNames = new Set([normalize(editUnit.value.id), normalize(editUnit.value.name)])
+  return (usersByHospital[editUnit.value.hospitalId] || []).filter(user => user.enabled && unitNames.has(normalize(user.unit)))
+})
 const pharmacistMap = Object.fromEntries(mockHospitals.flatMap(hospital => (pharmacistsByHospital[hospital.id] || []).map(user => [user.id, user.name])))
 const ambulanceNameMap = new Map()
 ;['AMB-ADULT-CART', 'AMB-PED-CART', 'AMB-PED-BOX'].forEach(typeId => {
@@ -191,7 +202,7 @@ const ambulanceNameMap = new Map()
 const buildUnitRow = (unit) => {
   const medications = mockService.units.getMedication(unit.id)
   const config = mockService.units.getConfig(unit.id)
-  const contact = (contactsByHospital[unit.hospitalId] || []).find(user => user.id === config?.contactUserId)
+  const contact = (usersByHospital[unit.hospitalId] || []).find(user => user.id === config?.contactUserId)
   const hospitalAmbulances = mockService.units.getHospitalAmbulances(unit.id)
   const ambulanceTypes = hospitalAmbulances
     .filter(item => item.quantity > 0)
@@ -215,8 +226,11 @@ const buildUnitRow = (unit) => {
 const rows = ref(mockUnits.map(buildUnitRow))
 const filteredUnits = computed(() => {
   const q = keyword.value.trim().toLowerCase()
-  if (!q) return rows.value
-  return rows.value.filter(unit => [unit.hospitalName, unit.hospitalId, unit.id, unit.name, unit.type, unit.pharmacistName, unit.contactName].some(value => String(value || '').toLowerCase().includes(q)))
+  const inScopeRows = dataScope
+    ? rows.value.filter(unit => unit.hospitalId === dataScope.hospitalId && unit.id === dataScope.unitId)
+    : rows.value
+  if (!q) return inScopeRows
+  return inScopeRows.filter(unit => [unit.hospitalName, unit.hospitalId, unit.id, unit.name, unit.type, unit.pharmacistName, unit.contactName].some(value => String(value || '').toLowerCase().includes(q)))
 })
 const allSelected = computed(() => filteredUnits.value.length > 0 && filteredUnits.value.every(unit => selectedIds.value.includes(unit.id)))
 const lastSyncText = computed(() => lastSync.value.toLocaleTimeString('zh-TW', { hour: '2-digit', minute: '2-digit' }))
@@ -237,23 +251,31 @@ const toggleAll = (event) => {
 const syncUnits = () => {
   rows.value = mockUnits.map(buildUnitRow)
   lastSync.value = new Date()
-  syncMessage.value = `已同步 ${rows.value.length} 個單位（Mock API）`
+  const count = dataScope ? filteredUnits.value.length : rows.value.length
+  syncMessage.value = `已同步 ${count} 個單位（Mock API）`
   window.setTimeout(() => { syncMessage.value = '' }, 2200)
 }
 const openDetail = (unit) => { detailUnit.value = unit }
 const closeDetail = () => { detailUnit.value = null }
 const openEdit = (unit) => {
   const config = mockService.units.getConfig(unit.id)
-  const selectedContact = (contactsByHospital[unit.hospitalId] || []).find(user => user.id === config?.contactUserId)
   editUnit.value = unit
-  editForm.value = { pharmacistId: config?.pharmacistId || '', contactUserId: config?.contactUserId || '', enabled: config?.enabled ?? unit.enabled }
+  const selectedContact = availableContacts.value.find(user => user.id === config?.contactUserId)
+  editForm.value = { pharmacistId: config?.pharmacistId || '', contactUserId: selectedContact?.id || '', enabled: config?.enabled ?? unit.enabled }
   contactKeyword.value = selectedContact?.name || ''
   contactOpen.value = false
 }
 const closeEdit = () => { editUnit.value = null; contactOpen.value = false }
+const openContactOptions = () => {
+  contactKeyword.value = ''
+  contactOpen.value = true
+}
+const toggleContactOptions = () => {
+  if (contactOpen.value) contactOpen.value = false
+  else openContactOptions()
+}
 const handleContactInput = () => {
   contactOpen.value = true
-  editForm.value.contactUserId = ''
 }
 const selectContact = (user) => {
   editForm.value.contactUserId = user.id
@@ -261,7 +283,9 @@ const selectContact = (user) => {
   contactOpen.value = false
 }
 const saveEdit = () => {
-  mockService.units.updateConfig(editUnit.value.id, editForm.value)
+  const changes = { ...editForm.value }
+  if (dataScope) changes.pharmacistId = mockService.units.getConfig(editUnit.value.id)?.pharmacistId || ''
+  mockService.units.updateConfig(editUnit.value.id, changes)
   rows.value = mockUnits.map(buildUnitRow)
   syncMessage.value = `${editUnit.value.name} 的設定已儲存`
   editUnit.value = null
@@ -317,7 +341,7 @@ input[type='checkbox'] { width:17px; height:17px; accent-color:#1769aa; }
 .status-pill.disabled { color:#64748b; background:#f1f5f9; }
 .status-dot { width:7px; height:7px; border-radius:50%; background:currentColor; }
 .badges { display:flex; flex-wrap:wrap; gap:6px; }
-.badge { display:inline-flex; align-items:center; padding:5px 8px; border-radius:5px; font-size:12px; font-weight:700; }
+.badge { display:inline-flex; align-items:center; padding:5px 8px; border-radius:5px; :13px; font-weight:700; }
 .badge.regular { color:#166534; background:#f0fdf4; }
 .badge.controlled { color:#9a3412; background:#fff7ed; }
 .badge.ambulance { color:#075985; background:#eff6ff; }
@@ -349,7 +373,7 @@ input[type='checkbox'] { width:17px; height:17px; accent-color:#1769aa; }
 .attribute span { margin-right:7px; font-weight:800; }
 .attribute.active { border-color:#bbf7d0; background:#f0fdf4; color:#166534; }
 .attribute.pending { background:#f8fafc; color:#64748b; }
-.attribute.pending span { color:#1769aa; font-size:11px; }
+.attribute.pending span { color:#1769aa; :13px; }
 .hint { margin:10px 0 0; color:#94a3b8; font-size:13px; line-height:1.65; }
 .type-chips { display:flex; flex-wrap:wrap; gap:8px; }
 .type-chips span { padding:8px 11px; border-radius:7px; background:#eff6ff; color:#075985; font-size:14px; font-weight:700; }
@@ -370,7 +394,7 @@ input[type='checkbox'] { width:17px; height:17px; accent-color:#1769aa; }
 .contact-option { width:100%; display:flex; flex-direction:column; align-items:flex-start; gap:3px; padding:10px 12px; border:0; border-bottom:1px solid #eef2f7; background:#fff; text-align:left; cursor:pointer; }
 .contact-option:hover { background:#f8fafc; }
 .contact-option strong { color:#334155; font-size:14px; }
-.contact-option small { color:#94a3b8; font-size:12px; }
+.contact-option small { color:#94a3b8; :13px; }
 .no-option { padding:13px; color:#94a3b8; font-size:13px; }
 
 .enable-field { display:flex; align-items:flex-start; gap:10px; margin-top:18px; padding:13px; border:1px solid #e2e8f0; border-radius:8px; cursor:pointer; }
@@ -382,4 +406,5 @@ input[type='checkbox'] { width:17px; height:17px; accent-color:#1769aa; }
 .summary-row > span:last-child { color:#334155; }
 @media (max-width:1050px) { .page{padding:22px 18px 36px;} .table-card{overflow-x:auto;} table{min-width:1150px;} }
 @media (max-width:720px) { .page-head,.toolbar{align-items:stretch;flex-direction:column;} .search-box{width:100%;} .attribute-grid,.detail-grid,.form-grid{grid-template-columns:1fr;} }
+ .form-field select:disabled{background:#f1f5f9;color:#64748b;cursor:not-allowed;opacity:1}
 </style>

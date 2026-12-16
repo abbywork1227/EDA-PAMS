@@ -1,5 +1,6 @@
 import { mockHospitals } from './users';
 import { getUnitById } from './units';
+import { getUnitAssignment } from './unitAssignments';
 import { getMockUserById } from './users';
 import { getWorkflowConfig } from './workflow';
 import { getAuditItemsByCategory, mockAuditItemCategories } from './auditItems';
@@ -7,7 +8,7 @@ import { getControlledDrugsByUnit } from './hospitalMedicationData';
 import { getHospitalAmbulancesByUnit } from './hospitalAmbulanceData';
 import { getAmbulanceConfig } from './ambulance';
 
-// Mock 簽核單：模擬「已完成初查並送入簽核流程」的案件。
+// Mock 簽核單：涵蓋待處理、流程中及已結案的示意案件。
 // 正式介接後可由 AuditRecord + Workflow API 取代。
 export const mockApprovalRecords = [
   {
@@ -20,34 +21,26 @@ export const mockApprovalRecords = [
     result: 'OK',
     createdById: 'U001',
     createdAt: '2026-09-01',
-    currentStep: 'AUDIT_OWNER',
-    currentApproverId: 'U002',
+    currentStep: 'PHARMACIST',
+    currentApproverId: 'U001',
     status: 'PENDING',
-    summary: '本次查核各項目均符合，無改善案件。',
+    summary: '等待藥師進行初查。',
     suggestion: '',
-    history: [
-      {
-        step: 'PHARMACIST',
-        label: '藥師初查',
-        userId: 'U001',
-        action: '送出',
-        at: '2026-09-01 10:12',
-      },
-    ],
+    history: [],
   },
 
   {
     id: 'AR002',
-    documentNo: 'EDA-5B-NG-202609-002',
+    documentNo: 'EDA-4A-NG-202609-002',
     hospitalId: 'EDA',
-    unitId: '3B',
+    unitId: '4A',
     year: 2026,
     month: 9,
     result: 'NG',
     createdById: 'U001',
     createdAt: '2026-09-01',
     currentStep: 'UNIT_CONTACT',
-    currentApproverId: 'C003B',
+    currentApproverId: 'C004A',
     status: 'IN_PROGRESS',
     summary: '發現 2 項不符合，已通知受查單位改善。',
     suggestion: '請依查核結果完成改善後回覆。',
@@ -61,8 +54,8 @@ export const mockApprovalRecords = [
       },
       {
         step: 'UNIT_CONTACT',
-        label: '受查單位窗口改善',
-        userId: 'C003B',
+        label: '受查單位主管／人員改善',
+        userId: 'C004A',
         action: '待改善',
         at: '2026-09-01 09:21',
       },
@@ -94,7 +87,7 @@ export const mockApprovalRecords = [
       },
       {
         step: 'UNIT_CONTACT',
-        label: '受查單位窗口改善',
+        label: '受查單位主管／人員改善',
         userId: 'C004A',
         action: '改善完成',
         at: '2026-08-27 11:30',
@@ -200,7 +193,7 @@ export const mockApprovalRecords = [
       },
       {
         step: 'UNIT_CONTACT',
-        label: '受查單位窗口改善',
+        label: '受查單位主管／人員改善',
         userId: 'CER',
         action: '改善完成',
         at: '2026-08-21 16:20',
@@ -280,7 +273,7 @@ export const mockApprovalRecords = [
       },
       {
         step: 'UNIT_CONTACT',
-        label: '受查單位窗口改善',
+        label: '受查單位主管／人員改善',
         userId: 'C004B',
         action: '改善完成',
         at: '2026-07-19 15:20',
@@ -355,7 +348,7 @@ export const mockApprovalRecords = [
     suggestion: '請確認改善前後照片及現場改善情形。',
     history: [
       { step: 'PHARMACIST', label: '藥師初查', userId: 'U005', action: '送出', at: '2026-09-03 08:30' },
-      { step: 'UNIT_CONTACT', label: '受查單位窗口改善', userId: 'C003E', action: '改善完成', at: '2026-09-03 13:10' },
+      { step: 'UNIT_CONTACT', label: '受查單位主管／人員改善', userId: 'C003E', action: '改善完成', at: '2026-09-03 13:10' },
     ],
   },
 
@@ -377,7 +370,7 @@ export const mockApprovalRecords = [
     suggestion: '改善內容已確認，請進行最終簽核。',
     history: [
       { step: 'PHARMACIST', label: '藥師初查', userId: 'U001', action: '送出', at: '2026-09-01 09:10' },
-      { step: 'UNIT_CONTACT', label: '受查單位窗口改善', userId: 'C004C', action: '改善完成', at: '2026-09-02 10:30' },
+      { step: 'UNIT_CONTACT', label: '受查單位主管／人員改善', userId: 'C004C', action: '改善完成', at: '2026-09-02 10:30' },
       { step: 'PHARMACIST_RECHECK', label: '藥師複查', userId: 'U001', action: '複查通過', at: '2026-09-02 15:20' },
       { step: 'AUDIT_OWNER', label: '查核業務負責人', userId: 'U002', action: '核准', at: '2026-09-03 09:20' },
       { step: 'HOSPITAL_MANAGER', label: '院區主管', userId: 'MGR-EDA-AREA', action: '核准', at: '2026-09-03 11:00' },
@@ -423,7 +416,7 @@ export const mockApprovalRecords = [
     suggestion: '改善事項均已完成，准予結案。',
     history: [
       { step: 'PHARMACIST', label: '藥師初查', userId: 'U005', action: '送出', at: '2026-05-12 09:00' },
-      { step: 'UNIT_CONTACT', label: '受查單位窗口改善', userId: 'C003C', action: '改善完成', at: '2026-05-14 16:10' },
+      { step: 'UNIT_CONTACT', label: '受查單位主管／人員改善', userId: 'C003C', action: '改善完成', at: '2026-05-14 16:10' },
       { step: 'PHARMACIST_RECHECK', label: '藥師複查', userId: 'U005', action: '複查通過', at: '2026-05-15 09:20' },
       { step: 'AUDIT_OWNER', label: '查核業務負責人', userId: 'AUD-ECM', action: '核准', at: '2026-05-15 13:30' },
       { step: 'PHARMACY_MANAGER', label: '藥劑部部長', userId: 'MGR-GROUP', action: '核准', at: '2026-05-16 10:00' },
@@ -470,21 +463,68 @@ export const mockApprovalRecords = [
     suggestion: '改善佐證完整，准予結案。',
     history: [
       { step: 'PHARMACIST', label: '藥師初查', userId: 'U001', action: '送出', at: '2026-03-05 08:40' },
-      { step: 'UNIT_CONTACT', label: '受查單位窗口改善', userId: 'CER', action: '改善完成', at: '2026-03-07 15:20' },
+      { step: 'UNIT_CONTACT', label: '受查單位主管／人員改善', userId: 'CER', action: '改善完成', at: '2026-03-07 15:20' },
       { step: 'PHARMACIST_RECHECK', label: '藥師複查', userId: 'U001', action: '複查通過', at: '2026-03-08 09:10' },
       { step: 'AUDIT_OWNER', label: '查核業務負責人', userId: 'AUD-PINGTUNG', action: '核准', at: '2026-03-08 13:20' },
       { step: 'PHARMACY_MANAGER', label: '藥劑部部長', userId: 'MGR-GROUP', action: '核准', at: '2026-03-09 09:00' },
     ],
   },
 
+  {
+    id: 'AR016',
+    documentNo: 'EDA-4A-OK-202610-001',
+    hospitalId: 'EDA',
+    unitId: '4A',
+    year: 2026,
+    month: 10,
+    result: 'OK',
+    createdById: 'U001',
+    createdAt: '2026-10-01',
+    currentStep: 'HOSPITAL_MANAGER',
+    currentApproverId: 'MGR-EDA-AREA',
+    status: 'IN_PROGRESS',
+    summary: '查核業務負責人已完成覆核，等待院區主管簽核。',
+    suggestion: '',
+    history: [
+      { step: 'PHARMACIST', label: '藥師初查', userId: 'U001', action: '送出', at: '2026-10-01 09:10' },
+      { step: 'AUDIT_OWNER', label: '查核業務負責人', userId: 'U002', action: '核准', at: '2026-10-01 13:30' },
+    ],
+  },
+
+  {
+    id: 'AR017',
+    documentNo: 'EDA-4A-NG-202607-001',
+    hospitalId: 'EDA',
+    unitId: '4A',
+    year: 2026,
+    month: 7,
+    result: 'NG',
+    createdById: 'U001',
+    createdAt: '2026-07-03',
+    currentStep: 'COMPLETED',
+    currentApproverId: '',
+    status: 'COMPLETED',
+    summary: '改善完成並通過複查，所有簽核均已完成。',
+    suggestion: '改善佐證完整，准予結案。',
+    history: [
+      { step: 'PHARMACIST', label: '藥師初查', userId: 'U001', action: '送出', at: '2026-07-03 09:00' },
+      { step: 'UNIT_CONTACT', label: '受查單位主管／人員改善', userId: 'C004A', action: '改善完成', at: '2026-07-05 14:20' },
+      { step: 'PHARMACIST_RECHECK', label: '藥師複查', userId: 'U001', action: '複查通過', at: '2026-07-06 09:15' },
+      { step: 'AUDIT_OWNER', label: '查核業務負責人', userId: 'U002', action: '核准', at: '2026-07-06 13:30' },
+      { step: 'HOSPITAL_MANAGER', label: '院區主管', userId: 'MGR-EDA-AREA', action: '核准', at: '2026-07-06 16:00' },
+      { step: 'PHARMACY_MANAGER', label: '藥劑部部長', userId: 'MGR-GROUP', action: '核准', at: '2026-07-07 10:00' },
+    ],
+  },
+
 ];
 
 const roleStepMap = {
-  // 簽核作業中的藥師角色，主要負責 NG 案件的改善複查。
-  PHARMACIST: 'PHARMACIST_RECHECK',
+  PHARMACIST: ['PHARMACIST', 'PHARMACIST_RECHECK'],
   AUDIT_OWNER: 'AUDIT_OWNER',
   PHARMACY_MANAGER: 'PHARMACY_MANAGER',
   UNIT_CONTACT: 'UNIT_CONTACT',
+  UNIT_MANAGER: 'UNIT_CONTACT',
+  UNIT_STAFF: 'UNIT_CONTACT',
 };
 
 const hospitalName = (id) => mockHospitals.find((h) => h.id === id)?.name || id;
@@ -645,12 +685,23 @@ export const getApprovalContext = (record, userId, roleId) => {
     };
   }
 
-  const step = roleStepMap[roleId];
+  const steps = roleStepMap[roleId];
+  const eligibleSteps = Array.isArray(steps) ? steps : [steps];
+  const user = getMockUserById(userId);
+  const isUnitRole = ['UNIT_MANAGER', 'UNIT_STAFF', 'UNIT_CONTACT'].includes(roleId);
+  const sameUnit = user
+    && user.hospitalId === record.hospitalId
+    && String(user.unit || '').replace(/\s/g, '')
+      === String(getUnitById(record.unitId)?.name || '').replace(/\s/g, '');
 
   return {
     canView: true,
 
-    canAct: record.currentApproverId === userId && record.currentStep === step,
+    canAct: eligibleSteps.includes(record.currentStep)
+      && (isUnitRole
+        ? sameUnit
+        : record.currentApproverId === userId
+          || (roleId === 'PHARMACY_MANAGER' && record.currentStep === 'PHARMACY_MANAGER')),
   };
 };
 
@@ -670,7 +721,7 @@ const getWorkflowSteps = (record) => {
     base.push(
       {
         step: 'UNIT_CONTACT',
-        label: '受查單位窗口改善',
+        label: '受查單位主管／人員改善',
       },
       {
         step: 'PHARMACIST_RECHECK',
@@ -718,11 +769,13 @@ const nextStep = (record) => {
 // 核准目前簽核案件。
 export const approveApprovalRecord = (id, userId, suggestion = '') => {
   const record = mockApprovalRecords.find((item) => item.id === id);
+  const user = getMockUserById(userId);
 
   if (
     !record ||
     record.status === 'COMPLETED' ||
-    record.currentApproverId !== userId
+    (record.currentApproverId !== userId
+      && !(user?.roleId === 'PHARMACY_MANAGER' && record.currentStep === 'PHARMACY_MANAGER'))
   ) {
     return null;
   }
@@ -762,11 +815,13 @@ export const approveApprovalRecord = (id, userId, suggestion = '') => {
 // 退回目前簽核案件。
 export const rejectApprovalRecord = (id, userId, suggestion = '') => {
   const record = mockApprovalRecords.find((item) => item.id === id);
+  const user = getMockUserById(userId);
 
   if (
     !record ||
     record.status === 'COMPLETED' ||
-    record.currentApproverId !== userId
+    (record.currentApproverId !== userId
+      && !(user?.roleId === 'PHARMACY_MANAGER' && record.currentStep === 'PHARMACY_MANAGER'))
   ) {
     return null;
   }
@@ -801,10 +856,16 @@ export const rejectApprovalRecord = (id, userId, suggestion = '') => {
 };
 
 
-// 儲存受查單位窗口的單筆改善回覆；正式版改由改善案件 API / DB 儲存。
+// 儲存受查單位主管／人員的單筆改善回覆；正式版改由改善案件 API / DB 儲存。
 export const saveApprovalImprovement = (id, userId, itemId, response, photos = [], submit = false) => {
   const record = mockApprovalRecords.find((item) => item.id === id);
-  if (!record || record.status === 'COMPLETED' || record.currentStep !== 'UNIT_CONTACT' || record.currentApproverId !== userId) return null;
+  const user = getMockUserById(userId);
+  const isUnitRole = ['UNIT_MANAGER', 'UNIT_STAFF', 'UNIT_CONTACT'].includes(user?.roleId);
+  const sameUnit = user
+    && user.hospitalId === record?.hospitalId
+    && String(user.unit || '').replace(/\s/g, '')
+      === String(getUnitById(record?.unitId)?.name || '').replace(/\s/g, '');
+  if (!record || record.status === 'COMPLETED' || record.currentStep !== 'UNIT_CONTACT' || !isUnitRole || !sameUnit) return null;
   const snapshot = record.auditData || buildAuditSnapshot(record);
   const target = snapshot.improvementCases.find((item) => item.itemId === itemId);
   if (!target) return null;
@@ -816,7 +877,7 @@ export const saveApprovalImprovement = (id, userId, itemId, response, photos = [
   if (submit) {
     const allDone = snapshot.improvementCases.every((item) => item.status === 'SUBMITTED' || item.status === 'PASS');
     if (allDone) {
-      record.history.push({ step: 'UNIT_CONTACT', label: '受查單位窗口改善', userId, action: '改善完成', at: new Date().toLocaleString('zh-TW', { hour12: false }) });
+      record.history.push({ step: 'UNIT_CONTACT', label: '受查單位主管／人員改善', userId, action: '改善完成', at: new Date().toLocaleString('zh-TW', { hour12: false }) });
       record.currentStep = 'PHARMACIST_RECHECK';
       record.currentApproverId = record.createdById;
       record.status = 'IN_PROGRESS';
@@ -872,7 +933,7 @@ export const resolveApprover = (record, step) => {
 
   if (step === 'UNIT_CONTACT') {
     return getUnitById(record.unitId)
-      ? {
+      ? (getUnitAssignment(record.unitId)?.contactUserId || {
           '3A': 'C003A',
           '3B': 'C003B',
           '3C': 'C003C',
@@ -885,7 +946,7 @@ export const resolveApprover = (record, step) => {
           OPD: 'COPD',
           OR: 'COR',
           CATH: 'CCATH',
-        }[record.unitId] || ''
+        }[record.unitId] || '')
       : '';
   }
 

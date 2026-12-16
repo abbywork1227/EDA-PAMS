@@ -4,7 +4,7 @@
       <div>
         <div class="breadcrumb">系統設定 / 查核項目、頻率管理</div>
         <h1>查核項目、頻率管理</h1>
-        <p>以查核大類設定查核月份，並管理各查核項目的輸入型態。</p>
+        <!-- <p>以查核大類設定查核月份，並管理各查核項目的輸入型態。</p> -->
       </div>
     </div>
 
@@ -378,7 +378,7 @@ h3 { margin: 0; color: #233548; font-size: 17px; }
 .item-main { padding: 12px 14px; min-width: 0; }
 .item-text { color: #1f2b37; line-height: 1.55; font-size: 15px; }
 .item-text-input { width: 100%; box-sizing: border-box; border: 1px solid #155ea8; border-radius: 6px; padding: 9px 10px; font-size: 15px; }
-.item-meta { display: flex; gap: 12px; margin-top: 6px; color: #82909e; font-size: 12px; }
+.item-meta { display: flex; gap: 12px; margin-top: 6px; color: #82909e; : 13px; }
 .item-input-preview { padding: 10px 14px; border-left: 1px solid #edf0f3; }
 .preview-field { display: flex; align-items: center; gap: 8px; min-height: 28px; color: #445566; font-size: 13px; }
 .type-badge { background: #f0f4f8; color: #526476; padding: 2px 7px; border-radius: 12px; }
@@ -398,12 +398,12 @@ textarea { resize: vertical; }
 .full-field { margin-top: 16px; }
 .input-setting-box { margin-top: 20px; padding: 18px; border: 1px solid #dbe3eb; border-radius: 9px; background: #f9fbfd; }
 .input-setting-header { display: flex; justify-content: space-between; align-items: center; gap: 15px; }
-.input-setting-header p { margin-top: 4px; color: #7b8896; font-size: 12px; }
+.input-setting-header p { margin-top: 4px; color: #7b8896; : 13px; }
 .input-field-list { display: flex; flex-direction: column; gap: 12px; margin-top: 14px; }
 .input-field-card { position: relative; padding: 15px; background: #fff; border: 1px solid #dce4ec; border-radius: 8px; }
 .input-field-title { margin-bottom: 12px; color: #155ea8; font-weight: 800; font-size: 13px; }
 .input-field-grid { display: grid; grid-template-columns: 1.3fr 1fr .8fr .7fr; gap: 12px; }
-.remove-field { margin-top: 12px; border: 0; background: transparent; color: #d8272f; font-size: 12px; cursor: pointer; font-weight: 700; }
+.remove-field { margin-top: 12px; border: 0; background: transparent; color: #d8272f; : 13px; cursor: pointer; font-weight: 700; }
 .no-fields { margin-top: 14px; padding: 15px; background: #fff; border: 1px dashed #ccd6e0; border-radius: 7px; color: #8793a0; font-size: 13px; }
 .preview-box { margin-top: 18px; padding: 16px; border: 1px solid #dbe3eb; border-radius: 9px; background: #fff; }
 .preview-title { color: #155ea8; font-size: 13px; font-weight: 800; margin-bottom: 12px; }

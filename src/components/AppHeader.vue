@@ -10,6 +10,10 @@
       <span class="hospital">📍 {{ hospital }}</span>
       <span class="divider">｜</span>
       <span class="role">👤 {{ displayName }} · {{ role }}</span>
+      <button class="settings-btn" @click="router.push('/personal-settings')" aria-label="前往個人設定">
+        <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M8.3 2.5h3.4l.5 1.8 1.5.9 1.8-.5 1.7 3-1.3 1.4v1.8l1.3 1.4-1.7 3-1.8-.5-1.5.9-.5 1.8H8.3l-.5-1.8-1.5-.9-1.8.5-1.7-3 1.3-1.4V9.1L2.8 7.7l1.7-3 1.8.5 1.5-.9.5-1.8Z"/><circle cx="10" cy="10" r="2.5"/></svg>
+        個人設定
+      </button>
       <button class="logout-btn" @click="logout">登出</button>
     </div>
   </header>
@@ -27,17 +31,18 @@ const displayName = ref('未登入')
 
 const pageTitles = {
   '/news': '藥劑最新資訊',
+  '/personal-settings': '個人設定',
   '/initial-audit': '藥師初查',
   '/audit-form': '查核表',
   '/audit-record-confirm': '查核紀錄確認',
   '/approval': '簽核作業',
   '/unit-overview': '受查單位總覽',
-  '/reports/periodic': '季報表、年報表查詢',
+  '/reports/periodic': '查核進度與統計',
   '/reports/closed': '結案報表查詢',
   '/admin/roles': '角色管理',
   '/admin/users': '使用者管理',
   '/admin/workflow': '簽核流程管理',
-  '/admin/unit-config': '受查單位配置',
+  '/admin/unit-config': '藥師負責單位配置',
   '/settings/items': '查核項目、頻率管理',
   '/settings/units': '受查單位管理',
   '/settings/ambulance': '急救車查核管理'
@@ -87,7 +92,7 @@ const logout = () => {
 }
 .version {
   color: #718096;
-  font-size: 12px;
+  : 13px;
   font-weight: 600;
 }
 .divider { color: #cbd5e0; }
@@ -117,5 +122,32 @@ const logout = () => {
 .logout-btn:hover {
   background: #f7fafc;
   color: #005088;
+}
+.settings-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px;
+  border: 1px solid #cbd5e0;
+  border-radius: 6px;
+  background: #fff;
+  color: #334e68;
+  cursor: pointer;
+}
+.settings-btn svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.settings-btn:hover { background: #f7fafc; color: #005088; }
+@media (max-width: 760px) {
+  .app-header { height: auto; min-height: 64px; flex: 0 0 auto; padding: 10px 14px; align-items: flex-start; gap: 8px; }
+  .header-left { flex-wrap: wrap; gap: 6px; }
+  .header-right { flex-wrap: wrap; justify-content: flex-end; gap: 6px; : 13px; white-space: normal; }
+  .hospital, .header-right > .divider { display: none; }
+  .settings-btn { padding: 6px 8px; }
+  .logout-btn { margin-left: 0; padding: 6px 9px; }
+}
+@media (max-width: 440px) {
+  .system-name { font-size: 13px; }
+  .page-title { : 13px; }
+  .header-right { max-width: 58%; }
+  .role { max-width: 100%; overflow-wrap: anywhere; }
 }
 </style>
