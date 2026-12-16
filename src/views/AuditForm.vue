@@ -17,7 +17,7 @@
       </div>
       <div class="header-meta-grid">
         <div><strong>受查單位：</strong>{{ pageInfo.unitName }}</div>
-        <div><strong>查核藥師：</strong>黃嘉偉 4D231</div>
+        <div><strong>查核藥師：</strong>黃嘉偉 (4D231)</div>
         <!-- <div>
           <strong>狀態：</strong
           >{{ isPreviewMode ? '預覽中 (待雙人簽章)' : '現場盤點中' }}
