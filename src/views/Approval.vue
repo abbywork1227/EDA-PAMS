@@ -24,10 +24,8 @@
       <h3>查詢條件</h3>
 
       <div class="filters">
-        <label>
-          院區
-          <select v-model="filters.hospitalId">
-            <option value="">全部</option>
+        <select v-model="filters.hospitalId" aria-label="院區">
+            <option value="">全部院區</option>
             <option
               v-for="hospital in hospitals"
               :key="hospital.id"
@@ -36,40 +34,28 @@
               {{ hospital.name }}
             </option>
           </select>
-        </label>
-
-        <label>
-          受查單位
-          <input
+        <input
             v-model.trim="filters.unit"
-            placeholder="請輸入單位"
+            aria-label="受查單位"
+            placeholder="請輸入受查單位"
           />
-        </label>
 
-        <label>
-          查核結果
-          <select v-model="filters.result">
-            <option value="">全部</option>
+        <select v-model="filters.result" aria-label="查核結果">
+            <option value="">全部查核結果</option>
             <option value="OK">OK</option>
             <option value="NG">NG</option>
           </select>
-        </label>
-
-        <label>
-          查核年月
-          <input
+        <input
             v-model="filters.yearMonth"
             type="month"
+            aria-label="查核年月"
           />
-        </label>
 
-        <label>
-          文件編號
-          <input
+        <input
             v-model.trim="filters.documentNo"
+            aria-label="文件編號"
             placeholder="請輸入文件編號"
           />
-        </label>
       </div>
 
       <div class="filter-actions">

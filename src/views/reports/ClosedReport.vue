@@ -14,53 +14,55 @@
     <section class="card filter-card">
       <h3>查詢條件</h3>
       <div class="filters">
-        <label>院區
-          <select v-model="filters.hospitalId" :disabled="!!dataScope">
-            <option v-if="!dataScope" value="">全部</option>
+        <label class="filter-select">
+          <select v-model="filters.hospitalId" aria-label="院區" :disabled="!!dataScope">
+            <option v-if="!dataScope" value="">全部院區</option>
             <option v-for="hospital in hospitals" :key="hospital.id" :value="hospital.id">{{ hospital.name }}</option>
           </select>
         </label>
-        <label>受查單位
-          <select v-model="filters.unit" :disabled="!!dataScope"><option v-if="!dataScope" value="">全部受查單位</option><option v-for="unit in unitOptions" :key="unit.key" :value="unit.key">{{ unit.unitId }} {{ unit.unitName }}</option></select>
+        <label class="filter-select">
+          <select v-model="filters.unit" aria-label="受查單位" :disabled="!!dataScope"><option v-if="!dataScope" value="">全部受查單位</option><option v-for="unit in unitOptions" :key="unit.key" :value="unit.key">{{ unit.unitId }} {{ unit.unitName }}</option></select>
         </label>
-        <label>查核年度
-          <select v-model="filters.year">
-            <option value="">全部</option>
+        <label class="filter-select">
+          <select v-model="filters.year" aria-label="查核年度">
+            <option value="">全部年度</option>
             <option v-for="year in yearOptions" :key="year" :value="String(year)">{{ year }}</option>
           </select>
         </label>
-        <label>查核月份
-          <select v-model="filters.month">
-            <option value="">全部</option>
+        <label class="filter-select">
+          <select v-model="filters.month" aria-label="查核月份">
+            <option value="">全部月份</option>
             <option v-for="month in 12" :key="month" :value="String(month)">{{ month }} 月</option>
           </select>
         </label>
-        <label>查核結果
-          <select v-model="filters.result">
-            <option value="">全部</option>
+        <label class="filter-select">
+          <select v-model="filters.result" aria-label="查核結果">
+            <option value="">全部查核結果</option>
             <option value="OK">OK</option>
             <option value="NG">NG</option>
           </select>
         </label>
-        <label>查核藥師
-          <select v-model="filters.pharmacistId">
-            <option value="">全部</option>
+        <label class="filter-select">
+          <select v-model="filters.pharmacistId" aria-label="查核藥師">
+            <option value="">全部查核藥師</option>
             <option v-for="pharmacist in pharmacists" :key="pharmacist.id" :value="pharmacist.id">{{ pharmacist.name }}（藥師）</option>
           </select>
         </label>
-        <label>結案日期（起）
-          <input v-model="filters.closedFrom" type="date" />
+        <label class="filter-date">
+          <span v-if="!filters.closedFrom">結案日期（起）</span>
+          <input v-model="filters.closedFrom" :class="{ 'date-empty': !filters.closedFrom }" type="date" aria-label="結案日期（起）" />
         </label>
-        <label>結案日期（迄）
-          <input v-model="filters.closedTo" type="date" />
+        <label class="filter-date">
+          <span v-if="!filters.closedTo">結案日期（迄）</span>
+          <input v-model="filters.closedTo" :class="{ 'date-empty': !filters.closedTo }" type="date" aria-label="結案日期（迄）" />
         </label>
-        <label class="wide-field">查核單號
-          <input v-model.trim="filters.documentNo" placeholder="請輸入查核單號／文件編號" />
+        <label class="wide-field">
+          <input v-model.trim="filters.documentNo" aria-label="查核單號" placeholder="請輸入查核單號／文件編號" />
         </label>
-      </div>
-      <div class="filter-actions">
-        <button class="btn light" @click="clearFilters">清除</button>
-        <button class="btn primary" @click="applyFilters">查詢</button>
+        <div class="filter-actions">
+          <button class="btn light" @click="clearFilters">清除</button>
+          <button class="btn primary" @click="applyFilters">查詢</button>
+        </div>
       </div>
     </section>
 
@@ -275,4 +277,19 @@ watch(() => filters.hospitalId, () => { if (filters.unit && !unitOptions.value.s
 .filters input, .filters select { margin-top: 5px; padding: 8px 10px; }
 .filter-actions { margin-top: 12px; }
 .filter-actions .btn { padding: 8px 16px; }
+.filters { grid-template-columns: repeat(12, minmax(0, 1fr)); align-items: end; }
+.filters .filter-select, .filters .filter-date { grid-column: span 2; }
+.filters .wide-field { grid-column: span 4; }
+.filters .filter-select select, .filters .filter-date input, .filters .wide-field input { height: 38px; margin-top: 0; }
+.filters .filter-date { position: relative; display: block; height: 38px; min-width: 0; }
+.filters .filter-date > span { position: absolute; z-index: 1; inset: 0 auto 0 12px; display: flex; align-items: center; color: #627d98; pointer-events: none; }
+.filters .filter-date:focus-within > span { display: none; }
+.filters .filter-date input.date-empty::-webkit-datetime-edit { color: transparent; }
+.filters .filter-date:focus-within input.date-empty::-webkit-datetime-edit { color: #334e68; }
+.filters .filter-actions { grid-column: span 4; justify-content: flex-end; margin-top: 0; align-self: end; }
+@media (max-width: 1000px) {
+  .filters { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .filters .filter-select, .filters .filter-date { grid-column: span 1; }
+  .filters .wide-field, .filters .filter-actions { grid-column: 1 / -1; }
+}
 </style>
