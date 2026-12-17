@@ -219,7 +219,7 @@ const toggleGroup = (groupName) => {
   background-color: #f7fafc;
 }
 .arrow-icon {
-  : 13px;
+  font-size: 13px;
   color: #a0aec0;
   transition: transform 0.2s ease;
 }

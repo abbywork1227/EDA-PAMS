@@ -341,7 +341,7 @@ input[type='checkbox'] { width:17px; height:17px; accent-color:#1769aa; }
 .status-pill.disabled { color:#64748b; background:#f1f5f9; }
 .status-dot { width:7px; height:7px; border-radius:50%; background:currentColor; }
 .badges { display:flex; flex-wrap:wrap; gap:6px; }
-.badge { display:inline-flex; align-items:center; padding:5px 8px; border-radius:5px; :13px; font-weight:700; }
+.badge { display:inline-flex; align-items:center; padding:5px 8px; border-radius:5px; font-size:13px; font-weight:700; }
 .badge.regular { color:#166534; background:#f0fdf4; }
 .badge.controlled { color:#9a3412; background:#fff7ed; }
 .badge.ambulance { color:#075985; background:#eff6ff; }
@@ -373,7 +373,7 @@ input[type='checkbox'] { width:17px; height:17px; accent-color:#1769aa; }
 .attribute span { margin-right:7px; font-weight:800; }
 .attribute.active { border-color:#bbf7d0; background:#f0fdf4; color:#166534; }
 .attribute.pending { background:#f8fafc; color:#64748b; }
-.attribute.pending span { color:#1769aa; :13px; }
+.attribute.pending span { color:#1769aa; font-size:13px; }
 .hint { margin:10px 0 0; color:#94a3b8; font-size:13px; line-height:1.65; }
 .type-chips { display:flex; flex-wrap:wrap; gap:8px; }
 .type-chips span { padding:8px 11px; border-radius:7px; background:#eff6ff; color:#075985; font-size:14px; font-weight:700; }
@@ -394,7 +394,7 @@ input[type='checkbox'] { width:17px; height:17px; accent-color:#1769aa; }
 .contact-option { width:100%; display:flex; flex-direction:column; align-items:flex-start; gap:3px; padding:10px 12px; border:0; border-bottom:1px solid #eef2f7; background:#fff; text-align:left; cursor:pointer; }
 .contact-option:hover { background:#f8fafc; }
 .contact-option strong { color:#334155; font-size:14px; }
-.contact-option small { color:#94a3b8; :13px; }
+.contact-option small { color:#94a3b8; font-size:13px; }
 .no-option { padding:13px; color:#94a3b8; font-size:13px; }
 
 .enable-field { display:flex; align-items:flex-start; gap:10px; margin-top:18px; padding:13px; border:1px solid #e2e8f0; border-radius:8px; cursor:pointer; }

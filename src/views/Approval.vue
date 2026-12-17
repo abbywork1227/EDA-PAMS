@@ -2282,7 +2282,7 @@ const finishBatchAction = () => {
   display: inline-block;
   padding: 4px 9px;
   border-radius: 999px;
-  : 13px;
+  font-size: 13px;
   font-weight: 600;
 }
 
@@ -2409,7 +2409,7 @@ const finishBatchAction = () => {
   border-radius: 50%;
   background: #edf5f3;
   color: #167a70;
-  : 13px;
+  font-size: 13px;
   font-weight: 700;
 }
 
@@ -2444,7 +2444,7 @@ const finishBatchAction = () => {
   border-radius: 999px;
   background: #edf5f4;
   color: #167a70;
-  : 13px;
+  font-size: 13px;
 }
 
 .batch-progress-info {
@@ -2483,7 +2483,7 @@ const finishBatchAction = () => {
 .batch-confirm-head p {
   margin: 0;
   color: #627d98;
-  : 13px;
+  font-size: 13px;
 }
 
 .batch-confirm-area textarea {
@@ -2506,7 +2506,7 @@ const finishBatchAction = () => {
   border-radius: 999px;
   background: #dff6ea;
   color: #16834d;
-  : 13px;
+  font-size: 13px;
   font-weight: 700;
 }
 
@@ -2520,7 +2520,7 @@ const finishBatchAction = () => {
 .batch-required-note {
   margin-right: auto;
   color: #627d98;
-  : 13px;
+  font-size: 13px;
 }
 
 /* ============================================================
@@ -2679,7 +2679,7 @@ const finishBatchAction = () => {
 .origin-inline span {
   width: 100%;
   color: #627d98;
-  : 13px;
+  font-size: 13px;
 }
 
 .origin-inline img {
@@ -2718,7 +2718,7 @@ const finishBatchAction = () => {
   border: 1px solid #e5e7eb;
   border-radius: 8px;
   padding: 7px;
-  : 13px;
+  font-size: 13px;
 }
 
 .car-item img {
@@ -2933,7 +2933,7 @@ const finishBatchAction = () => {
 
 .flow-node b {
   display: block;
-  : 13px;
+  font-size: 13px;
 }
 
 .flow-node.done span {
@@ -2971,7 +2971,7 @@ const finishBatchAction = () => {
   gap: 10px;
   padding: 11px 12px;
   border-bottom: 1px solid #edf2f7;
-  : 13px;
+  font-size: 13px;
 }
 
 .history-row:last-child {
@@ -3050,7 +3050,7 @@ const finishBatchAction = () => {
 
   .basic-table,
   .confirm-table {
-    : 13px;
+    font-size: 13px;
   }
 
   .batch-navigation {

@@ -92,7 +92,7 @@ const logout = () => {
 }
 .version {
   color: #718096;
-  : 13px;
+  font-size: 13px;
   font-weight: 600;
 }
 .divider { color: #cbd5e0; }
@@ -139,14 +139,14 @@ const logout = () => {
 @media (max-width: 760px) {
   .app-header { height: auto; min-height: 64px; flex: 0 0 auto; padding: 10px 14px; align-items: flex-start; gap: 8px; }
   .header-left { flex-wrap: wrap; gap: 6px; }
-  .header-right { flex-wrap: wrap; justify-content: flex-end; gap: 6px; : 13px; white-space: normal; }
+  .header-right { flex-wrap: wrap; justify-content: flex-end; gap: 6px; font-size: 13px; white-space: normal; }
   .hospital, .header-right > .divider { display: none; }
   .settings-btn { padding: 6px 8px; }
   .logout-btn { margin-left: 0; padding: 6px 9px; }
 }
 @media (max-width: 440px) {
   .system-name { font-size: 13px; }
-  .page-title { : 13px; }
+  .page-title { font-size: 13px; }
   .header-right { max-width: 58%; }
   .role { max-width: 100%; overflow-wrap: anywhere; }
 }

@@ -799,7 +799,7 @@ const handleSubmitFinal = () => {
   background: rgba(0, 0, 0, 0.6);
   color: #fff;
   border: none;
-  : 0.75rem;
+  font-size: 0.82rem;
   border-radius: 50%;
   width: 18px;
   height: 18px;
@@ -870,7 +870,7 @@ const handleSubmitFinal = () => {
   color: #991b1b;
   padding: 2px 6px;
   border-radius: 4px;
-  : 0.82rem;
+  font-size: 0.82rem;
   font-weight: bold;
 }
 .text-blue {
@@ -1094,7 +1094,7 @@ const handleSubmitFinal = () => {
   padding: 4px 10px;
   border-radius: 4px;
   font-weight: bold;
-  : 0.82rem;
+  font-size: 0.82rem;
   cursor: pointer;
 }
 .btn-secondary {
@@ -1232,7 +1232,7 @@ const handleSubmitFinal = () => {
   background: rgba(220, 38, 38, 0.85);
   color: #fff;
   border: none;
-  : 0.82rem;
+  font-size: 0.82rem;
   border-radius: 50%;
   width: 22px;
   height: 22px;
@@ -1277,7 +1277,7 @@ const handleSubmitFinal = () => {
 }
 
 .plus-text {
-  : 0.82rem;
+  font-size: 0.82rem;
   font-weight: bold;
 }
 

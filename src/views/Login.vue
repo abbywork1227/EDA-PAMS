@@ -180,10 +180,10 @@ gap: 10px;
 .hospital-logo { font-size: 26px; }
 .brand-text { display: flex; flex-direction: column; text-align: left; }
 .company { font-size: 15px; font-weight: bold; color: #486581; }
-.en { : 13px; color: #627D98; letter-spacing: 0.5px; }
+.en { font-size: 13px; color: #627D98; letter-spacing: 0.5px; }
 .system-title { font-size: 28px; color: #102A43; margin: 12px 0 6px 0; font-weight: 700; }
 .version { color: #11caa0; }
-.demo-badge { display: inline-block; background: #E1F9F5; color: #11caa0; padding: 4px 12px; border-radius: 12px; : 13px; font-weight: 600; }
+.demo-badge { display: inline-block; background: #E1F9F5; color: #11caa0; padding: 4px 12px; border-radius: 12px; font-size: 13px; font-weight: 600; }
 
 /* 左右雙欄佈局 */
 .login-content-grid {
@@ -193,7 +193,7 @@ gap: 40px;
 }
 
 h3 { font-size: 18px; color: #102A43; margin: 0 0 6px 0; font-weight: 600; }
-.subtitle-hint { : 13px; color: #627D98; margin: 0 0 20px 0; }
+.subtitle-hint { font-size: 13px; color: #627D98; margin: 0 0 20px 0; }
 
 /* 左側真實表單 */
 .login-box-real {
@@ -279,5 +279,5 @@ background: #f0fdfa;
 transform: translateX(3px);
 }
 .role-title { font-size: 14px; font-weight: 600; color: #102A43; }
-.role-desc { : 13px; color: #627D98; }
+.role-desc { font-size: 13px; color: #627D98; }
 </style>
